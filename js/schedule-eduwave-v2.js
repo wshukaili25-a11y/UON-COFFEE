@@ -1,7 +1,7 @@
 import {toast,esc,rpc} from './core.js';
 
-import{normalizeExtraction,generateProposalsAsync,saveGeneratedProfile}from'./schedule-generator.js?v=69.0.0';
-import{fetchScheduleParser}from'./schedule-eduwave-transport-v3.js?v=69.0.0';
+import{normalizeExtraction,generateProposalsAsync,saveGeneratedProfile}from'./schedule-generator.js?v=69.1.0';
+import{fetchScheduleParser}from'./schedule-eduwave-transport-v3.js?v=69.1.0';
 const SCHEDULE_KEY='uon-v7-schedule',SESSION_KEY='uon_ai_session_v46',CLIENT_KEY='uon_ai_client_v55';
 let files=[],courses=[],proposals=[],previewUrls=[],analysisController=null,busy=false,applying=false,term='',searchLimited=false;
 
@@ -103,4 +103,4 @@ document.querySelector('#generateSchedules')?.addEventListener('click',async()=>
  document.querySelectorAll('[data-flow-back]').forEach(button=>button.addEventListener('click',()=>showStep(button.dataset.flowBack)));
 document.querySelector('#eduwaveProposals')?.addEventListener('click',event=>{const button=event.target.closest('[data-apply-proposal]');if(button)applyProposal(Number(button.dataset.applyProposal))});
 
-window.__UON_EDUWAVE_GENERATOR_VERSION__='2.1.0';
+window.__UON_EDUWAVE_GENERATOR_VERSION__='2.2.0';
