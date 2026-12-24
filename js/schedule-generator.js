@@ -79,3 +79,39 @@ export function saveGeneratedProfile(storage,rows,name,id,now=new Date().toISOSt
  catch(error){for(let i=0;i<keys.length;i++)try{previous[i]===null?storage.removeItem(keys[i]):storage.setItem(keys[i],previous[i]);}catch{}throw error;}
  return id;
 }
+
+
+/** Async version used by the EduWave UI so large searches never freeze the page. */
+export async function generateProposalsAsync(courses,{maxNodes=30000,maxResults=1500,onProgress=()=>{}}={}){
+ if(!Array.isArray(courses)||!courses.length)return {proposals:[],reason:'empty',limited:false};
+ const codes=courses.map(course=>course.course_code);
+ if(codes.some(code=>!/^[A-Z]{2,10}\d{2,4}[A-Z]?$/.test(code))||new Set(codes).size!==codes.length)return {proposals:[],reason:'course_codes',limited:false};
+ const available=courses.map((course,index)=>({course,index,sections:course.sections.filter(section=>section.selected&&validMeetings(section.meetings))}));
+ if(available.some(item=>!item.sections.length))return {proposals:[],reason:'missing_sections',limited:false};
+ available.sort((a,b)=>a.sections.length-b.sections.length);
+ let visited=0,limited=false,lastYield=0;const combos=[];
+ const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));
+ async function walk(index,chosen,rows){
+  if(limited)return;
+  visited++;
+  if(visited-lastYield>=350){lastYield=visited;onProgress(visited);await yieldToUI();}
+  if(visited>maxNodes||combos.length>=maxResults){limited=true;return;}
+  if(index===available.length){combos.push({chosen:[...chosen].sort((a,b)=>a.index-b.index),rows});return;}
+  const item=available[index];
+  for(const section of item.sections){
+   if(limited)return;
+   const next=section.meetings.map(meeting=>({...meeting,course:item.course.course_code}));
+   if(next.some(a=>rows.some(b=>clash(a,b))))continue;
+   await walk(index+1,[...chosen,{course:item.course,section,index:item.index}],[...rows,...next]);
+  }
+ }
+ await walk(0,[],[]);
+ onProgress(visited);
+ const kinds=[['compact','أقل أيام دوام','يجمع محاضراتك في أقل عدد من الأيام'],['gaps','أقل فراغات','يقلل وقت الانتظار بين المحاضرات'],['morning','جدول صباحي','يقدم الشعب المبكرة قدر الإمكان'],['late','جدول متأخر','يتجنب المحاضرات الصباحية قدر الإمكان'],['balanced','جدول متوازن','توازن بين الأيام والفراغات']];
+ const used=new Set(),proposals=[];
+ for(const [kind,title,description] of kinds){
+  const best=[...combos].sort((a,b)=>score(a.rows,kind)-score(b.rows,kind)).find(item=>!used.has(item.chosen.map(x=>`${x.course.course_code}:${x.section.section_no}`).join('|')));
+  if(best){used.add(best.chosen.map(x=>`${x.course.course_code}:${x.section.section_no}`).join('|'));proposals.push({...best,kind,title,description});}
+ }
+ return {proposals,limited,visited,reason:proposals.length?'ok':limited?'search_limit':'conflict'};
+}
