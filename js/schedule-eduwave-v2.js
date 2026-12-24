@@ -1,6 +1,6 @@
 import {toast,esc,rpc} from './core.js';
 
-import{normalizeExtraction,generateProposals,saveGeneratedProfile}from'./schedule-generator.js?v=69.0.0';
+import{normalizeExtraction,generateProposalsAsync,saveGeneratedProfile}from'./schedule-generator.js?v=69.0.0';
 import{fetchScheduleParser}from'./schedule-eduwave-transport-v3.js?v=69.0.0';
 const SCHEDULE_KEY='uon-v7-schedule',SESSION_KEY='uon_ai_session_v46',CLIENT_KEY='uon_ai_client_v55';
 let files=[],courses=[],proposals=[],previewUrls=[],analysisController=null,busy=false,applying=false,term='',searchLimited=false;
@@ -37,19 +37,17 @@ async function applyProposal(index){
  applying=true;document.querySelectorAll('[data-apply-proposal]').forEach(button=>button.disabled=true);
  const rows=[];
  try{
-  for(const item of proposal.chosen){const seriesId=uuid();for(const meeting of item.section.meetings)rows.push({id:uuid(),seriesId,course:item.course.course_code,day:meeting.day,start:meeting.start,end:meeting.end,room:meeting.room,teacher:item.section.instructor,type:'lecture',sectionNo:item.section.section_no});}
+  for(const item of proposal.chosen){const seriesId=uuid();for(const meeting of item.section.meetings)rows.push({id:uuid(),seriesId,course:item.course.course_code,day:meeting.day,start:meeting.start,end:meeting.end,startPeriod:Number(meeting.start.slice(0,2))<12?'am':'pm',endPeriod:Number(meeting.end.slice(0,2))<12?'am':'pm',room:meeting.room,teacher:item.section.instructor,type:'lecture',sectionNo:item.section.section_no});}
   saveGeneratedProfile(localStorage,rows,proposal.title+' · '+new Date().toLocaleDateString('ar-OM'),uuid());
  }catch(error){console.warn('Schedule save failed',error);toast('تعذر حفظ الجدول. جدولك السابق محفوظ؛ تحقق من مساحة التخزين ثم حاول.',true);applying=false;document.querySelectorAll('[data-apply-proposal]').forEach(button=>button.disabled=false);return;}
- let timer;
- try{
-  await Promise.race([(async()=>{
-   await rpc('uon_ai_sync_schedule',{p_session_id:identity(SESSION_KEY),p_client_token:identity(CLIENT_KEY),p_schedule:rows.map(row=>({course:row.course,day:row.day,start:row.start,end:row.end,room:row.room,teacher:row.teacher,type:row.type}))});
-   await rpc('uon_confirm_schedule_sections',{p_session_id:identity(SESSION_KEY),p_client_token:identity(CLIENT_KEY),p_term:term||null,p_sections:proposal.chosen.map(item=>({course_code:item.course.course_code,course_name:item.course.course_name,section_no:item.section.section_no,instructor:item.section.instructor,capacity:0,enrolled:item.section.enrolled,meetings:item.section.meetings}))});
-  })(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('sync_timeout')),10000)})]);
-  toast('تم حفظ جدول جديد وربطه مع UON AI. جدولك السابق محفوظ ✅');
- }catch(error){console.warn('Schedule cloud sync deferred',error);toast('تم حفظ الجدول على جهازك. تعذرت المزامنة الآن، وجدولك السابق محفوظ.');}
- finally{clearTimeout(timer);document.querySelector('#eduwaveModal')?.close();location.reload();}
-}
+ const storageEvent=new Event('storage');Object.defineProperty(storageEvent,'key',{value:SCHEDULE_KEY});window.dispatchEvent(storageEvent);
+  document.querySelector('#eduwaveModal')?.close();
+  applying=false;
+  toast('تم حفظ الجدول على جهازك. تتم مزامنة بيانات UON AI بالخلفية.');
+  rpc('uon_confirm_schedule_sections',{p_session_id:identity(SESSION_KEY),p_client_token:identity(CLIENT_KEY),p_term:term||null,p_sections:proposal.chosen.map(item=>({course_code:item.course.course_code,course_name:item.course.course_name,section_no:item.section.section_no,instructor:item.section.instructor,capacity:0,enrolled:item.section.enrolled,meetings:item.section.meetings}))})
+   .then(()=>toast('تم تأكيد الشعب ومزامنتها بنجاح ✅'))
+   .catch(error=>{console.warn('Schedule section confirmation deferred',error);toast('الجدول محفوظ على جهازك، لكن تعذرت مزامنة تأكيد الشعب.');});
+ }
 input?.addEventListener('change',()=>{setFiles([...files,...(input.files||[])]);input.value=''});
 dropzone?.addEventListener('dragover',event=>{event.preventDefault();dropzone.classList.add('dragging')});
 dropzone?.addEventListener('dragleave',()=>dropzone.classList.remove('dragging'));
@@ -86,15 +84,23 @@ analysisButton?.addEventListener('click',async()=>{
   analysisStatus.textContent=message;toast(message,true);
  }finally{busy=false;analysisController=null;input.disabled=false;analysisButton.disabled=!files.length;cancelButton.hidden=true;dropzone?.removeAttribute('aria-disabled');}
 });
-document.querySelector('#generateSchedules')?.addEventListener('click',()=>{
- syncReview();const result=generateProposals(courses);proposals=result.proposals;searchLimited=result.limited;
- if(!proposals.length){
-  const messages={course_codes:'راجع رموز المواد: أدخل رمزًا صحيحًا ومختلفًا لكل مادة.',missing_sections:'اختر شعبة مكتملة وصحيحة واحدة على الأقل لكل مادة.',search_limit:'عدد الاحتمالات كبير. قلّل الشعب المختارة ثم جرّب مرة ثانية.',conflict:'لم نجد جدولًا بلا تعارض بين الشعب المختارة. جرّب شعبًا أخرى.'};
-  toast(messages[result.reason]||'راجع المواد والشعب قبل التوليد.',true);return;
- }
- renderProposals();showStep('proposals');
-});
-document.querySelectorAll('[data-flow-back]').forEach(button=>button.addEventListener('click',()=>showStep(button.dataset.flowBack)));
+document.querySelector('#generateSchedules')?.addEventListener('click',async()=>{
+  const button=document.querySelector('#generateSchedules'),status=document.querySelector('#eduwaveReview');
+  if(button?.disabled)return;
+  syncReview();button.disabled=true;button.textContent='جارٍ فحص التعارضات…';
+  const progress=document.createElement('p');progress.className='eduwave-analysis-status';progress.setAttribute('role','status');progress.textContent='نبحث عن أفضل الجداول بدون تعارض…';status?.append(progress);
+  try{
+   const result=await generateProposalsAsync(courses,{onProgress:n=>{progress.textContent='تم فحص '+n.toLocaleString('ar')+' احتمالًا…'}});
+   proposals=result.proposals;searchLimited=result.limited;
+   if(!proposals.length){
+    const messages={course_codes:'راجع رموز المواد: أدخل رمزًا صحيحًا ومختلفًا لكل مادة.',missing_sections:'اختر شعبة مكتملة وصحيحة واحدة على الأقل لكل مادة.',search_limit:'عدد الاحتمالات كبير. قلّل عدد الشعب المختارة ثم جرّب مرة ثانية.',conflict:'لم نجد جدولًا بلا تعارض بين الشعب المختارة. جرّب شعبًا أخرى.'};
+    toast(messages[result.reason]||'راجع المواد والشعب قبل التوليد.',true);return;
+   }
+   renderProposals();showStep('proposals');
+  }catch(error){console.error('Schedule generation failed',error);toast('تعذر توليد الاقتراحات. راجع الشعب وحاول مرة أخرى.',true);}
+  finally{button.disabled=false;button.textContent='تأكيد وتوليد الجداول ←';}
+ });
+ document.querySelectorAll('[data-flow-back]').forEach(button=>button.addEventListener('click',()=>showStep(button.dataset.flowBack)));
 document.querySelector('#eduwaveProposals')?.addEventListener('click',event=>{const button=event.target.closest('[data-apply-proposal]');if(button)applyProposal(Number(button.dataset.applyProposal))});
 
 window.__UON_EDUWAVE_GENERATOR_VERSION__='2.1.0';
