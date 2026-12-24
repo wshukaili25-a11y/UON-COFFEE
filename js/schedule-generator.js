@@ -54,13 +54,13 @@ export function generateProposals(courses,{maxNodes=50000,maxResults=2500}={}){
   }
  }
  walk(0,[],[]);
- const kinds=[['compact','أقل أيام دوام','يجمع محاضراتك في أقل عدد من الأيام'],['gaps','أقل فراغات','يقلل وقت الانتظار بين المحاضرات'],['morning','جدول صباحي','يقدم الشعب المبكرة قدر الإمكان'],['late','جدول متأخر','يتجنب المحاضرات الصباحية قدر الإمكان'],['balanced','جدول متوازن','توازن بين الأيام والفراغات']];
+ const conflicts=[];\n if(!combos.length){for(let i=0;i<available.length;i++)for(let j=i+1;j<available.length;j++){for(const a of available[i].sections)for(const b of available[j].sections){for(const ma of a.meetings)for(const mb of b.meetings){if(clash(ma,mb)&&conflicts.length<8)conflicts.push({a:available[i].course.course_code,b:available[j].course.course_code,day:ma.day,start:ma.start,end:ma.end});}}}}\n const kinds=[['compact','أقل أيام دوام','يجمع محاضراتك في أقل عدد من الأيام'],['gaps','أقل فراغات','يقلل وقت الانتظار بين المحاضرات'],['morning','جدول صباحي','يقدم الشعب المبكرة قدر الإمكان'],['late','جدول متأخر','يتجنب المحاضرات الصباحية قدر الإمكان'],['balanced','جدول متوازن','توازن بين الأيام والفراغات']];
  const used=new Set(),proposals=[];
  for(const [kind,title,description] of kinds){
   const best=[...combos].sort((a,b)=>score(a.rows,kind)-score(b.rows,kind)).find(item=>!used.has(item.chosen.map(x=>`${x.course.course_code}:${x.section.section_no}`).join('|')));
   if(best){used.add(best.chosen.map(x=>`${x.course.course_code}:${x.section.section_no}`).join('|'));proposals.push({...best,kind,title,description});}
  }
- return {proposals,limited,visited,reason:proposals.length?'ok':limited?'search_limit':'conflict'};
+ return {proposals,limited,visited,conflicts,reason:proposals.length?'ok':limited?'search_limit':'conflict'};
 }
 
 // Save the generated schedule alongside existing profiles. A failed write
@@ -107,7 +107,7 @@ export async function generateProposalsAsync(courses,{maxNodes=30000,maxResults=
  }
  await walk(0,[],[]);
  onProgress(visited);
- const kinds=[['compact','أقل أيام دوام','يجمع محاضراتك في أقل عدد من الأيام'],['gaps','أقل فراغات','يقلل وقت الانتظار بين المحاضرات'],['morning','جدول صباحي','يقدم الشعب المبكرة قدر الإمكان'],['late','جدول متأخر','يتجنب المحاضرات الصباحية قدر الإمكان'],['balanced','جدول متوازن','توازن بين الأيام والفراغات']];
+ const conflicts=[];\n if(!combos.length){for(let i=0;i<available.length;i++)for(let j=i+1;j<available.length;j++){for(const a of available[i].sections)for(const b of available[j].sections){for(const ma of a.meetings)for(const mb of b.meetings){if(clash(ma,mb)&&conflicts.length<8)conflicts.push({a:available[i].course.course_code,b:available[j].course.course_code,day:ma.day,start:ma.start,end:ma.end});}}}}\n const kinds=[['compact','أقل أيام دوام','يجمع محاضراتك في أقل عدد من الأيام'],['gaps','أقل فراغات','يقلل وقت الانتظار بين المحاضرات'],['morning','جدول صباحي','يقدم الشعب المبكرة قدر الإمكان'],['late','جدول متأخر','يتجنب المحاضرات الصباحية قدر الإمكان'],['balanced','جدول متوازن','توازن بين الأيام والفراغات']];
  const used=new Set(),proposals=[];
  for(const [kind,title,description] of kinds){
   const best=[...combos].sort((a,b)=>score(a.rows,kind)-score(b.rows,kind)).find(item=>!used.has(item.chosen.map(x=>`${x.course.course_code}:${x.section.section_no}`).join('|')));
