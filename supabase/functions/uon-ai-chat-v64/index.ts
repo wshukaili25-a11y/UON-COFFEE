@@ -116,7 +116,8 @@ async function catalog(){
 // Direct answers from UON Hub's own data (summaries, groups, plans, course pages).
 async function hubAnswer(q:string,lang:string,history:any[]){
   const want=hubIntent(q),bareCourse=/^\s*(?:(?:ماده|مادة|مقرر|مساق|course)\s+)?[A-Za-z]{2,5}\s*-?\s*[0-9٠-٩]{3}L?\s*[؟?]?\s*$/i.test(q);
-  if(!want.summaries&&!want.groups&&!want.plan&&!bareCourse)return null;
+  const hoursOnly=want.hours&&!want.summaries&&!want.groups&&!want.plan;
+  if(!want.summaries&&!want.groups&&!want.plan&&!want.hours&&!bareCourse)return null;
   let cat;try{cat=await catalog()}catch(e){console.error('hub_catalog_failed');return null}
   if(want.plan&&!want.summaries&&!want.groups){
     const p=resolveProgram(q,cat.programs);
@@ -134,7 +135,7 @@ async function hubAnswer(q:string,lang:string,history:any[]){
   const course=found.course;
   if(!course){
     if(found.ambiguous.length)return plainAnswer((lang==='en'?'Which course do you mean?\n':'أي مادة تقصد؟\n')+found.ambiguous.map((c:any,i:number)=>`${i+1}. ${c.code} — ${c.name_ar||c.name_en}`).join('\n'),'hub_clarification');
-    if(want.plan)return null;
+    if(want.plan||hoursOnly)return null;
     const term=searchTerm(q);if(!term)return null;
     const page=want.groups&&!want.summaries?'groups':'summaries';
     const url=`${SITE}/${page}.html?q=${encodeURIComponent(term)}`;
@@ -142,10 +143,10 @@ async function hubAnswer(q:string,lang:string,history:any[]){
   }
   const code=codeKey(course.code);
   const [sum,grp]=await Promise.all([
-    want.summaries||bareCourse?db.from('public_summaries').select('id,title,created_at',{count:'exact'}).ilike('course_code',code).order('created_at',{ascending:false}).limit(8):Promise.resolve({data:[],count:0}),
-    want.groups||bareCourse?db.from('whatsapp_groups').select('subject,link',{count:'exact'}).eq('approved',true).ilike('course_code',code).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],count:0}),
+    want.summaries||bareCourse||hoursOnly?db.from('public_summaries').select('id,title,created_at',{count:'exact'}).ilike('course_code',code).order('created_at',{ascending:false}).limit(8):Promise.resolve({data:[],count:0}),
+    want.groups||bareCourse||hoursOnly?db.from('whatsapp_groups').select('subject,link',{count:'exact'}).eq('approved',true).ilike('course_code',code).order('updated_at',{ascending:false}).limit(8):Promise.resolve({data:[],count:0}),
   ]) as any[];
-  if(bareCourse&&!want.summaries&&!want.groups){const a=courseAnswer(course,{summaries:sum.count||0,groups:grp.count||0},lang);return plainAnswer(a.answer,'hub_course',a.links,true)}
+  if((bareCourse||hoursOnly)&&!want.summaries&&!want.groups){const a=courseAnswer(course,{summaries:sum.count||0,groups:grp.count||0},lang);return plainAnswer(a.answer,'hub_course',a.links,true)}
   const parts:any[]=[];
   if(want.summaries)parts.push(summariesAnswer(course,(sum.data||[]).map((x:any)=>x),lang));
   if(want.groups)parts.push(groupsAnswer(course,grp.data||[],lang));

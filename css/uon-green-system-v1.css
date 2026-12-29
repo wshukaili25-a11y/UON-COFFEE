@@ -186,3 +186,25 @@ body:not(.admin-page) [aria-disabled="true"],body:not(.admin-page) .feature-unav
  body:not(.admin-page) .uon-ai-fab{right:12px!important;bottom:12px!important}
 }
 @media(prefers-reduced-motion:reduce){body:not(.admin-page) *,body:not(.admin-page) *:before,body:not(.admin-page) *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* The mint text above is for the dark theme; it is unreadable on light surfaces. */
+html[data-theme="light"] body:not(.admin-page) .student-label,
+html[data-theme="light"] body:not(.admin-page) .badge,
+html[data-theme="light"] body:not(.admin-page) .community-badge,
+html[data-theme="light"] body:not(.admin-page) .eyebrow,
+html[data-theme="light"] body:not(.admin-page) .btn.success,
+html[data-theme="light"] body:not(.admin-page) .sum-type,
+html[data-theme="light"] body:not(.admin-page) .badge,
+html[data-theme="light"] body:not(.admin-page) .r38-type,
+html[data-theme="light"] body:not(.admin-page) .calendar-feature-icon,
+html[data-theme="light"] body:not(.admin-page) .search-filter.active,
+html[data-theme="light"] body:not(.admin-page) .conf-toolbar button.active,
+html[data-theme="light"] body:not(.admin-page) .conf-reaction.active,
+html[data-theme="light"] body.community-page .community-filter.active,
+html[data-theme="light"] body.community-page .community-chip.cyan,
+html[data-theme="light"] body:not(.admin-page) .dashboard-course-card small,
+html[data-theme="light"] body:not(.admin-page) .tasks-filter .btn.active,
+html[data-theme="light"] body:not(.admin-page) .focus-presets .btn.active,
+html[data-theme="light"] body:not(.admin-page) .schedule-day-choice input:checked+span,
+html[data-theme="light"] body:not(.admin-page) .google-status-pill.active,
+html[data-theme="light"] body:not(.admin-page) .uon-independent-notice__icon{color:#0b6b43!important}
