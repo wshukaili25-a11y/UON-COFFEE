@@ -136,3 +136,39 @@ export function places(map) {
   for (const p of map.points) if (!seen.has(p.ar)) seen.set(p.ar, { ar: p.ar, en: p.en, pts: [p.at, p.at, p.at] });
   return [...seen.values()].sort((a, b) => a.ar.localeCompare(b.ar, 'ar', { numeric: true }));
 }
+
+// Building challenge: the same seed gives everyone the same buildings, so times compare.
+export function pickChallenge(list, seed, start, count = 5) {
+  let state = seed >>> 0;
+  const random = () => {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const pool = list.filter(p => distanceToPolygon(start[0], start[1], p.pts) > 60).sort((a, b) => a.en.localeCompare(b.en, 'en'));
+  const goals = [];
+  while (goals.length < count && pool.length) {
+    const from = goals.length ? centroid(goals.at(-1).pts) : start;
+    // Skip neighbours of the previous goal: finding them is no challenge.
+    const far = pool.filter(p => distanceToPolygon(from[0], from[1], p.pts) > 40);
+    const options = far.length ? far : pool;
+    const goal = options[Math.floor(random() * options.length)];
+    goals.push(goal);
+    pool.splice(pool.indexOf(goal), 1);
+  }
+  return goals;
+}
+
+export function parseChallenge(search) {
+  const params = new URLSearchParams(search);
+  const whole = (name, max) => {
+    const value = Number(params.get(name));
+    return Number.isInteger(value) && value >= 1 && value <= max ? value : null;
+  };
+  const seed = whole('c', 999999);
+  return { wanted: params.has('challenge') || seed !== null, seed, rival: seed === null ? null : whole('t', 36000) };
+}
+
+export const formatTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

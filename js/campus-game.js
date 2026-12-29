@@ -1,6 +1,7 @@
 import { THREE, GATE, buildCampus, ribbon, student } from './campus-scene.js';
 import { addLife } from './campus-life.js';
-import { bounds, buildGrid, centroid, distanceToPolygon, findPath, isBlocked, places } from './campus-map-core.js';
+import { bounds, buildGrid, centroid, distanceToPolygon, findPath, formatTime, isBlocked, parseChallenge, places } from './campus-map-core.js';
+import { elapsed, hideCard, intro, newChallenge, result } from './campus-challenge.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('campusCanvas'), mini = $('campusMini'), ctx = mini.getContext('2d');
@@ -11,8 +12,8 @@ let target = null, route = [], autoWalk = false, expanded = false, routeAge = 0,
 let labels = [], phase = 0, stride = 0, heading = Math.PI, orbit = 0, pitch = .32, dragging = null;
 const player = { x: 0, y: 0 };
 let female = false, live = () => {}, clock = 0;
-// Building hunt: find the named building without the guide line.
-let hunt = null, note = null;
+// Building challenge: find the named buildings without the guide line.
+let hunt = null, note = null, running = false;
 
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
@@ -45,7 +46,7 @@ function move(dt) {
   let forward = (keys.has('up') ? 1 : 0) - (keys.has('down') ? .6 : 0);
   if (turn || forward) autoWalk = false;
   heading += turn * TURN * dt;
-  let speed = keys.has('run') ? RUN : WALK;
+  let speed = running || keys.has('run') ? RUN : WALK;
   if (autoWalk) {
     while (route.length && Math.hypot(route[0][0] - player.x, route[0][1] - player.y) < 1.2) route.shift();
     if (!route.length) {
@@ -133,23 +134,42 @@ function drawMini() {
   ctx.fillStyle = '#d5232b'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
 }
 
-function nextGoal(score) {
-  const far = list.filter(p => distanceToPolygon(player.x, player.y, p.pts) > 40);
-  hunt = { score, goal: far[Math.floor(Math.random() * far.length)], began: clock, hinted: false };
-  choose(null);
+// Everyone starts just outside the entrance gate, facing into the campus.
+function toGate() {
+  [player.x, player.y] = [GATE[0], GATE[1] - 24];
+  heading = 0; orbit = 0; autoWalk = false; keys.clear();
+  camera.position.set(player.x, 4, player.y - 8);
 }
 
-function toggleHunt() {
-  if (hunt) { note = null; hunt = null; choose(null); } else nextGoal(0);
-  $('campusHunt').setAttribute('aria-pressed', String(Boolean(hunt)));
+function lock(on) {
+  $('campusPlace').disabled = on;
+  $('campusHunt').setAttribute('aria-pressed', String(on));
+  $('campusHunt').textContent = on ? (english() ? '✖ Stop' : '✖ أوقف التحدي') : (english() ? '🎯 Building challenge' : '🎯 تحدي المباني');
+  $('campusWalk').textContent = on ? (english() ? '💡 Hint (+30s)' : '💡 تلميح (+30ث)') : (english() ? 'Take me there' : 'ودّني هناك');
+}
+
+function begin(seed, rival) {
+  hideCard(); toGate(); choose(null); note = null;
+  hunt = newChallenge(list, seed, rival, [player.x, player.y]);
+  lock(true);
+}
+
+function stop() {
+  hunt = null; note = null; choose(null); lock(false);
 }
 
 function checkHunt() {
-  if (!hunt || distanceToPolygon(player.x, player.y, hunt.goal.pts) > ARRIVE) return;
-  const score = hunt.score + (hunt.hinted ? 0 : 1), best = Math.max(score, Number(read('uon-campus-best')) || 0);
-  store('uon-campus-best', best);
-  note = { until: clock + 3, text: english() ? `Found ${hunt.goal.en}! Score ${score}, best ${best}` : `لقيت ${hunt.goal.ar} ✅ نقاطك ${score}، وأفضل نتيجة ${best}` };
-  nextGoal(score);
+  if (!hunt || distanceToPolygon(player.x, player.y, hunt.goals[hunt.index].pts) > ARRIVE) return;
+  const found = hunt.goals[hunt.index];
+  hunt.index++; hunt.hinted = false;
+  if (hunt.index === hunt.goals.length) {
+    const run = { seed: hunt.seed, rival: hunt.rival, hints: hunt.hints, time: Math.max(1, Math.round(elapsed(hunt))) };
+    stop();
+    result(run, begin);
+    return;
+  }
+  note = { until: clock + 2.5, text: english() ? `Found ${found.en} ✅` : `لقيت ${found.ar} ✅` };
+  choose(null);
 }
 
 function wear(isFemale) {
@@ -164,9 +184,9 @@ function wear(isFemale) {
 function status() {
   let text;
   if (note && clock < note.until) text = note.text;
-  else if (hunt && !target) {
-    const seconds = Math.floor(clock - hunt.began), time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    text = english() ? `Find: ${hunt.goal.en} · ${time} · score ${hunt.score}` : `دوّر على: ${hunt.goal.ar} · ${time} · نقاطك ${hunt.score}`;
+  else if (hunt) {
+    const goal = hunt.goals[hunt.index], count = `${hunt.index + 1}/${hunt.goals.length}`, time = formatTime(elapsed(hunt));
+    text = english() ? `${count} Find: ${goal.en} · ${time}` : `${count} دوّر على: ${goal.ar} · ${time}`;
   } else if (target) {
     const from = [[player.x, player.y], ...route];
     const metres = route.reduce((sum, p, i) => sum + Math.hypot(p[0] - from[i][0], p[1] - from[i][1]), 0);
@@ -220,17 +240,21 @@ function controls() {
     const rect = mini.getBoundingClientRect(), { w, h, scale, cx, cy } = miniView();
     const x = (e.clientX - rect.left - w / 2) / scale + cx, y = (e.clientY - rect.top - h / 2) / scale + cy;
     const hit = list.find(p => distanceToPolygon(x, y, p.pts) <= 4);
-    if (hit) choose(hit);
+    if (hit && !hunt) choose(hit);
     expand(false);
   });
   $('campusPlace').addEventListener('change', e => { choose(e.target.value === '' ? null : list[Number(e.target.value)]); e.target.blur(); });
   $('campusWalk').addEventListener('click', e => {
     e.currentTarget.blur();
-    // During the hunt this button is the hint: it walks there, without a point.
-    if (hunt && !target) { hunt.hinted = true; choose(hunt.goal); }
+    // During the challenge this button is the hint: it walks there for a time penalty.
+    if (hunt) {
+      if (!hunt.hinted) { hunt.hinted = true; hunt.hints++; }
+      choose(hunt.goals[hunt.index]);
+    }
     if (target) { updateRoute(); autoWalk = true; orbit = 0; expand(false); } else $('campusPlace').focus();
   });
-  $('campusHunt').addEventListener('click', e => { e.currentTarget.blur(); toggleHunt(); });
+  $('campusHunt').addEventListener('click', e => { e.currentTarget.blur(); if (hunt) stop(); else intro(begin); });
+  $('campusRun').addEventListener('click', e => { running = !running; e.currentTarget.setAttribute('aria-pressed', String(running)); });
   for (const button of document.querySelectorAll('[data-look]')) button.addEventListener('click', () => { button.blur(); wear(button.dataset.look === 'female'); });
 }
 
@@ -264,14 +288,12 @@ async function start() {
   live = addLife(scene, map, grid);
   wear(read('uon-campus-look') === 'female');
 
-  // Start just outside the entrance gate, facing into the campus.
-  [player.x, player.y] = [GATE[0], GATE[1] - 24];
-  heading = 0;
-  camera.position.set(player.x, 4, player.y - 8);
+  toGate();
 
   $('campusPlace').append(...list.map((p, i) => new Option(english() ? p.en : p.ar, String(i))));
   controls();
   window.campusGame = { player, get avatar() { return avatar; }, get route() { return route; }, get camera() { return camera; } };
+  if (parseChallenge(location.search).wanted) intro(begin, location.search);
   requestAnimationFrame(frame);
 }
 

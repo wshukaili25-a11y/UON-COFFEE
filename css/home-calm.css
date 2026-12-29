@@ -142,3 +142,8 @@ html[dir="ltr"] .calm-next .calm-svg,html[dir="ltr"] .workspace-recent-list i .c
  .calm-row:nth-child(even){border-inline-start:1px solid var(--c-line)}
  .uon-home-contacts .uon-rd-container,.uon-rd-note,#rdManagedFooter{padding-inline:32px}
 }
+.calm-main .calm-challenge{order:4;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#0e3b28;color:#fff}
+.calm-challenge>span:first-child{font-size:30px}
+.calm-challenge strong,.calm-challenge small{display:block}
+.calm-challenge strong{font-size:17px}
+.calm-challenge small{font-size:13px;opacity:.85}
