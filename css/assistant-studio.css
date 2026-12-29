@@ -11,3 +11,89 @@
 @media(max-width:800px){.rail-actions button{min-width:44px;min-height:44px}.studio-rail{padding-block:11px}.composer-area{padding-bottom:max(4px,env(safe-area-inset-bottom))}}
 
 .studio-home{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid #d6e0d3;border-radius:12px;color:#194d37;text-decoration:none;font-size:13px;white-space:nowrap}.studio-home:focus-visible{outline:3px solid #ae9050;outline-offset:3px}@media(max-width:500px){.studio-topbar{flex-wrap:wrap;gap:8px}.studio-topbar .workspace-name{font-size:11px}.studio-topbar .topbar-actions{gap:5px}}
+
+
+/* Calm app look: same colours, type and navigation as the rest of UON Hub. */
+:root{--paper:#f5f5f2;--card:#fff;--line:#e5e5e0;--ink:#17191a;--muted:#5c6166;--green:#0b6b43;--accent:#0b6b43;--tint:#e7f1ec}
+html[data-theme=dark]{color-scheme:dark;--paper:#0f1112;--card:#1a1d1f;--line:#2a2e31;--ink:#f1f2f2;--muted:#a2a8ad;--accent:#8bd9ae;--tint:#1b2e24}
+body.studio,body.studio *:not(code):not(pre){font-family:Almarai,system-ui,sans-serif}
+body.studio :focus-visible{outline-color:var(--accent)}
+.studio-main{background:var(--paper)}
+.studio-rail{background:var(--card);color:var(--ink);border-inline-end:1px solid var(--line);gap:24px}
+.studio-brand{justify-content:flex-start;font-size:18px;font-weight:700;letter-spacing:0}
+.studio-brand b{color:var(--accent)}
+.studio-brand small{display:none}
+.brand-mark{width:42px;height:42px;border:0;border-radius:14px;background:url('/assets/uonhub-logo-original-20260904.jpeg') center/cover}
+.brand-mark svg{display:none}
+.new-chat,.new-chat:hover{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
+.history-open,.history-open:hover{color:var(--ink);background:var(--card);border-color:var(--line)}
+.rail-label,.rail-explore svg,.rail-note p,.rail-home{color:var(--muted)}
+.rail-explore a:hover{background:var(--tint)}
+.rail-note{border-color:var(--line);background:var(--paper)}
+.mini-orbit{display:none}
+.studio-topbar{border-bottom-color:var(--line)}
+.status-light{background:var(--accent);box-shadow:0 0 0 4px var(--tint)}
+.preview-tag{border-color:var(--line);color:var(--muted)}
+.topbar-actions button,.studio-home{height:44px;min-width:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700}
+.topbar-actions button:hover,.topbar-actions button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+#studioMotion,.orbital-art,.welcome-eyebrow,.starter-arrow{display:none}
+.studio-welcome{text-align:start;animation:none;padding-top:18px}
+.studio-welcome h1,html[dir=ltr] .studio-welcome h1{font-size:28px;line-height:1.5;letter-spacing:0;margin:0 0 6px}
+.studio-welcome h1 br{display:none}
+.studio-welcome h1 em{color:var(--accent);margin-inline-start:6px}
+.welcome-copy{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:none}
+.starter-grid{grid-template-columns:1fr 1fr;gap:10px}
+.starter,.starter:hover{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:72px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:none;transform:none}
+.starter:hover{border-color:var(--accent)}
+.starter .starter-icon,.starter:nth-child(n) .starter-icon{width:40px;height:40px;border-radius:14px;background:var(--tint);color:var(--accent)}
+.starter-copy{gap:2px}
+.starter-copy strong,html[dir=ltr] .starter-copy strong{font-size:15px}
+.starter-copy small{font-size:12px;color:var(--muted);line-height:1.6}
+.composer-area{background:linear-gradient(transparent,var(--paper) 18%)}
+.composer-status{color:var(--muted)}
+.composer-status button{background:var(--card);color:var(--ink);min-height:36px;border-radius:12px}
+.chat-form,.chat-form:focus-within{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:none}
+.chat-form:focus-within{border-color:var(--accent)}
+.chat-form textarea::placeholder{color:var(--muted)}
+.chat-form button,.chat-form button:hover{background:var(--green);color:#fff;border-radius:999px;width:44px;height:44px}
+.chat-form{grid-template-columns:minmax(0,1fr) 44px}
+.composer-meta{display:none}
+.composer-note,.studio-footer,.studio-footer a{color:var(--muted);font-size:11px}
+.message.user{background:var(--green);border-color:var(--green);color:#fff;border-radius:18px}
+.message.bot,.message.bot:hover{background:var(--card);border:1px solid var(--line);padding:16px;border-radius:18px}
+.message.bot:before{content:'UON AI';color:var(--accent);margin-bottom:8px}
+.assistant-response-tools,.assistant-feedback{color:var(--muted)}
+.assistant-response-tool,.assistant-feedback-btn,.assistant-links-minimal a{border-color:var(--line);color:var(--accent);background:var(--card);min-height:40px}
+.typing-dots span{background:var(--accent)}
+.assistant-history-drawer{background:var(--paper)}
+.assistant-history-item{background:var(--card);border-radius:16px}
+.assistant-history-item.active{border-color:var(--accent)}
+.toast{background:var(--green)}
+html[data-theme=dark] #chat .uon-person-card,html[data-theme=dark] #chat .uon-source-card{background:var(--paper);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] #chat :is(.uon-person-card,.uon-source-card) :is(h3,p,.uon-card-field,.uon-card-label,.uon-card-value,.uon-card-eyebrow){color:var(--ink)}
+html[data-theme=dark] #chat .uon-card-action{background:var(--tint);color:var(--accent);border-color:var(--line)}
+.calm-tabs,.calm-sheet{display:none}
+.calm-tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+@media(max-width:800px){
+ .studio-layout{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .studio-rail{border-inline-end:0;background:var(--paper);padding:12px 16px}
+ .rail-actions button{width:44px;height:44px;border-radius:14px}
+ .studio-topbar{position:absolute;top:12px;inset-inline-end:118px;height:44px;padding:0;border:0;z-index:5}
+ .studio-topbar .workspace-name,.studio-home{display:none}
+ .topbar-actions button{height:44px;min-width:44px}
+ .studio-main{min-height:calc(100dvh - 142px)}
+ .studio-workspace{width:calc(100% - 32px)}
+ .studio-welcome h1,html[dir=ltr] .studio-welcome h1{font-size:24px}
+ .starter-grid{grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+ .starter,.starter:hover{border:0;border-radius:0;min-height:66px;border-top:1px solid var(--line);background:transparent}
+ .starter:first-child{border-top:0}
+ .starter-copy small{font-size:12px}
+ .composer-area{bottom:calc(74px + env(safe-area-inset-bottom));padding-bottom:4px}
+ .chat-list{max-height:calc(100dvh - 300px)}
+ .studio-footer{display:none}
+ .toast{bottom:92px}
+ .calm-tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+ .calm-tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;font-size:12px;color:var(--muted)}
+ .calm-tabs a.active{color:var(--accent);font-weight:700}
+}
