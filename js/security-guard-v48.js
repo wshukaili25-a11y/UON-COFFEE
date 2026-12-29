@@ -1,4 +1,4 @@
-import {parsePracticeBackup} from './course-practice-data.js?v=71.0.0';
+import {parsePracticeBackup} from './course-practice-data.js?v=75.0.0';
 const LOG_KEY='uonhub_security_events_v1';
 const MAX_LOG=100;
 const BLOCKED_PROTOCOLS=new Set(['javascript:','data:','vbscript:','file:']);

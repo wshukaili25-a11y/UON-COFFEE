@@ -136,3 +136,13 @@ test('a shuffled short attempt resumes the exact selected questions and order',(
  assert.deepEqual(restored.attempt.answers,[0,null]);
  assert.equal(restored.questions.length,5);
 });
+
+test('a plain text study file becomes questions, and a file without one marked answer is refused', async () => {
+  const {parsePracticeBackup} = await import('../js/course-practice-data.js');
+  const text = 'Capital of Oman?\r\n* Muscat\r\n- Salalah\r\n- Sohar\r\n- Nizwa\r\nWhy: seat of government\r\n\r\n2+2?\r\n- 3\r\n* 4\r\n- 5\r\n- 6\r\n';
+  const quiz = parsePracticeBackup(text, 'STAT101');
+  assert.equal(quiz.questions.length, 2);
+  assert.equal(quiz.questions[0].explanation, 'seat of government');
+  assert.equal(quiz.questions[1].answer, 1);
+  assert.throws(() => parsePracticeBackup('Q?\n- a\n- b\n- c\n- d', 'STAT101'), /answer/);
+});
