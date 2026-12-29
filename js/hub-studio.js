@@ -1,8 +1,25 @@
 /* Progressive enhancement only: the original page owns all forms and data. */
 (()=>{
  const root=document.documentElement;
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const en=()=>root.lang==='en';
+ const PATHS={home:'<path d="m4 11 8-7 8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',spark:'<path d="M12 3c.8 4.5 2.5 6.5 7 7.5-4.5 1-6.2 3-7 7.5-.8-4.5-2.5-6.5-7-7.5 4.5-1 6.2-3 7-7.5z"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>'};
+ const SHEET=[['courses.html','courses','المقررات','Courses'],['summaries.html','summaries','الملخصات والاختبارات','Summaries & Exams'],['groups.html','groups','المجموعات','Groups'],['gpa.html','gpa','حاسبة المعدل','GPA Calculator'],['ratings.html','ratings','التقييمات','Ratings'],['university-guide.html','university-guide','دليل الجامعة','University Guide'],['tools.html','tools','كل الأدوات','All Tools']];
+ // Phone navigation shared with the home page. Staff pages keep their own.
+ function tabBar(){
+  if(document.querySelector('.hub-tabs,.calm-tabs'))return;
+  const page=location.pathname.split('/').pop().replace(/\.html$/,'')||'index';
+  if(/^(index|admin.*|owner-dashboard|tools-control|security-test|maintenance|offline|reset|go|google-connect|tool-preview|404)$/.test(page))return;
+  const t=(ar,english)=>en()?english:ar;
+  const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24">${PATHS[name]}</svg>`;
+  const tab=(href,feature,name,label)=>`<a href="/${href}"${feature?` data-feature="${feature}"`:''}${href===page+'.html'?' class="active" aria-current="page"':''}>${icon(name)}<span>${label}</span></a>`;
+  document.body.insertAdjacentHTML('beforeend',`<nav class="hub-sheet" id="hubSheet" aria-label="${t('المزيد','More')}">${SHEET.map(([href,feature,ar,english])=>`<a href="/${href}" data-feature="${feature}">${t(ar,english)}</a>`).join('')}</nav><nav class="hub-tabs" aria-label="${t('التنقل السريع','Quick navigation')}">${tab('index.html','','home',t('الرئيسية','Home'))}${tab('schedule.html','schedule','cal',t('جدولي','Schedule'))}${tab('assistant.html','assistant','spark',t('المساعد','Assistant'))}<button type="button" id="hubMore" aria-expanded="false" aria-controls="hubSheet">${icon('more')}<span>${t('المزيد','More')}</span></button></nav>`);
+  document.body.classList.add('has-hub-tabs');
+  const sheet=document.querySelector('#hubSheet'),more=document.querySelector('#hubMore');
+  const set=open=>{sheet.classList.toggle('open',open);more.setAttribute('aria-expanded',String(open))};
+  more.addEventListener('click',()=>set(!sheet.classList.contains('open')));
+  document.addEventListener('click',event=>{if(!event.target.closest('#hubSheet,#hubMore'))set(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&sheet.classList.contains('open')){set(false);more.focus()}});
+ }
  function decorate(){
   const main=document.querySelector('main');
   const isHome=['/','/index.html'].includes(location.pathname);
@@ -20,26 +37,10 @@
    skip.textContent=en()?'Skip to content':'انتقل إلى المحتوى';
    main.tabIndex=-1;document.body.prepend(skip);
   }
-  const intro=document.querySelector('.workspace-intro');
-  if(intro&&!intro.querySelector('.hub-orbit')){
-   const orbit=document.createElement('div');orbit.className='hub-orbit';orbit.setAttribute('aria-hidden','true');
-   orbit.innerHTML='<svg viewBox="0 0 48 48" fill="none"><path d="m24 5 5 13 14 6-14 5-5 14-6-14L5 24l13-6Z" stroke="currentColor" stroke-width="1.5"/><path d="m24 16 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="currentColor"/></svg><i></i>';
-   intro.prepend(orbit);
-  }
-  const actions=document.querySelector('.uon-rd-actions,.v176-nav-actions');
-  if(actions&&!actions.querySelector('.hub-motion')){
-   const button=document.createElement('button');button.type='button';button.className='hub-motion v176-nav-button uon-rd-icon';
-   button.textContent='◌';
-   button.addEventListener('click',()=>{root.dataset.hubMotion=root.dataset.hubMotion==='off'?'on':'off';try{localStorage.setItem('uon_hub_motion',root.dataset.hubMotion)}catch{}syncMotion()});
-   actions.prepend(button);syncMotion();
-  }
+  tabBar();
   document.querySelectorAll('.uon-rd-card,.uon-rd-support-card,.gpa-panel,.guide-hero,.groups-hero,.cal-hero,.support-hero,.course-center-hero').forEach(card=>{
    if(card.dataset.hubObserved)return;card.dataset.hubObserved='1';reveal.observe(card);
   });
- }
- function syncMotion(){
-  const off=root.dataset.hubMotion==='off'||reduced.matches;
-  document.querySelectorAll('.hub-motion').forEach(button=>{button.setAttribute('aria-label',en()?'Reduce motion':'تقليل الحركة');button.setAttribute('aria-pressed',String(off));button.disabled=reduced.matches;button.title=reduced.matches?(en()?'Reduced motion follows your device settings':'تقليل الحركة مفعّل من إعدادات جهازك'):button.getAttribute('aria-label')});
  }
  const reveal=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('hub-arrive');reveal.unobserve(entry.target)}},{threshold:.08});
  let scheduled=false;
@@ -59,7 +60,6 @@
    if(isStyle&&(style.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING))document.head.insertBefore(node,style);
   }
  }).observe(document.head,{childList:true});
- reduced.addEventListener('change',syncMotion);
  document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){
    const menu=document.querySelector('#rdMobile.open');
