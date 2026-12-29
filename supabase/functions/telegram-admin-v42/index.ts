@@ -27,7 +27,7 @@ function homeKeyboard(){return[
  [{text:'🌐 لوحة الإدارة',url:`${SITE}/admin.html`},{text:'📈 Dashboard',url:`${SITE}/owner-dashboard.html`}]
 ]}
 async function home(chatId:string,messageId=0,name=''){const text=`لوحة إدارة UON Hub${name?`\nمرحبًا ${name} 👋`:''}\n\nاختر القسم المطلوب. الإدارة مرتبة الآن بمسار واحد لكل وظيفة.`;const body:any={chat_id:chatId,text,disable_web_page_preview:true,reply_markup:{inline_keyboard:homeKeyboard()}};if(messageId){body.message_id=messageId;return tg('editMessageText',body)}return tg('sendMessage',body)}
-async function help(chatId:string){return tg('sendMessage',{chat_id:chatId,text:'أوامر الإدارة السريعة:\n/menu — القائمة الرئيسية\n/ping — فحص البوت\n/diagnostics — تشخيص الطلبات\n/contacts — إدارة أرقام التواصل\n/groupsreview — مراجعة مجموعات واتساب\n/cancel — إلغاء أي خطوة قائمة\n\nباقي الإدارة من الأزرار المرتبة في /menu.',reply_markup:{inline_keyboard:[[{text:'🏠 القائمة الرئيسية',callback_data:'v42:home'}]]}})}
+async function help(chatId:string){return tg('sendMessage',{chat_id:chatId,text:'أوامر الإدارة السريعة:\n/menu — القائمة الرئيسية\n/ping — فحص البوت\n/diagnostics — تشخيص الطلبات\n/contacts — إدارة أرقام التواصل\n/groupsreview — مراجعة مجموعات واتساب\n/cancel — إلغاء أي خطوة قائمة\n/stats — ملخص سريع\n\nباقي الإدارة من الأزرار المرتبة في /menu.',reply_markup:{inline_keyboard:[[{text:'🏠 القائمة الرئيسية',callback_data:'v42:home'}]]}})}
 
 // Knowledge gaps: questions students asked that UON AI could not answer from an
 // approved official source. Answering one here inserts it straight into the
@@ -92,6 +92,14 @@ async function gapAnswerStep(chatId:string,convoData:any,text:string){
  return tg('sendMessage',{chat_id:chatId,text:'صار خطأ بالخطوات. ابدأ من جديد من /menu.',reply_markup:gapsHome()});
 }
 
+// null means the count could not be read, so it is shown as unknown rather than zero.
+async function countRows(table:string,column:string,value:string){const{count,error}=await db.from(table).select('*',{count:'exact',head:true}).eq(column,value);return error?null:count??0}
+async function statsText(){
+ const[gaps,pending,human]=await Promise.all([countRows('uon_ai_knowledge_gaps','status','open'),countRows('uon_ai_knowledge','verification_status','pending'),countRows('uon_ai_conversations','status','human')]);
+ const show=(n:number|null)=>n===null?'غير متاح':String(n);
+ return`📈 ملخص سريع\n\n🧠 أسئلة بدون جواب: ${show(gaps)}\n🕓 معلومات تنتظر الاعتماد: ${show(pending)}\n🙋 طلاب ينتظرون رد بشري: ${show(human)}`;
+}
+
 async function forward(req:Request,slug:string,body:any){const h:any={'content-type':'application/json','x-telegram-bot-api-secret-token':SECRET,Authorization:`Bearer ${SERVICE_ROLE_KEY}`};for(const key of ['origin','apikey','x-admin-password']){const value=req.headers.get(key);if(value)h[key]=value}const r=await fetch(`${SUPABASE_URL}/functions/v1/${slug}`,{method:'POST',headers:h,body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});return new Response(await r.text(),{status:r.status,headers:headers(req)})}
 
 async function conversationTarget(chatId:string){if(!chatId)return'';const{data}=await db.from('telegram_conversations').select('state').eq('chat_id',chatId).maybeSingle();const state=String(data?.state||'');if(state.startsWith('t44_'))return'telegram-admin-full';if(state.startsWith('cn_'))return'telegram-admin';return''}
@@ -142,6 +150,11 @@ Deno.serve(async(req:Request)=>{
  if(text==='/help'){
   const admin=await getAdmin(sender);if(!admin)return out(req,{ok:true,ignored:true});
   try{await help(chatId);return out(req,{ok:true,handled:'help'})}catch(error){return out(req,{ok:false,error:String((error as Error)?.message||error)},500)}
+ }
+
+ if(text==='/stats'){
+  const admin=await getAdmin(sender);if(!admin)return out(req,{ok:true,ignored:true});
+  try{await tg('sendMessage',{chat_id:chatId,text:await statsText(),reply_markup:{inline_keyboard:[[{text:'🧠 راجع الأسئلة',callback_data:'v42:gaps'}],[{text:'🏠 القائمة الرئيسية',callback_data:'v42:home'}]]}});return out(req,{ok:true,handled:'stats'})}catch(error){return out(req,{ok:false,error:String((error as Error)?.message||error)},500)}
  }
 
  if(data==='v42:gaps'||data.startsWith('v42:gap:')||data.startsWith('v42:gapans:')||data.startsWith('v42:gapign:')){
