@@ -219,8 +219,23 @@ export function calendarContext(question, events, today) {
   if(!chosen.length&&kind){chosen=[...ofKind].sort((a,b)=>String(last(b)).localeCompare(String(last(a)))).slice(0,1);ended=true}
   return chosen.map(e=>({
     type:'تقويم UON Hub',title:e.title,description:`${ended?'انتهت هذه الفترة، وما أضيف موعد قادم لها في تقويم UON Hub. ':''}${e.description||''} — البداية: ${e.start_date} — النهاية: ${last(e)}. هذه بيانات تقويم UON Hub؛ راجع التقويم الرسمي للتأكيد.`,
-    url:'https://uonhub.space/academic-calendar.html',official:false,score:0
+    url:'https://uonhub.space/academic-calendar.html',official:false,score:0,
+    ...(ended?{endedPeriod:{kind,start:e.start_date,end:last(e)}}:{})
   }));
+}
+
+// The model tends to drop an ended period and say it could not check, so this
+// answer is written here from the calendar row itself.
+export function endedPeriodAnswer(context, lang){
+  const row=context.find(x=>x.endedPeriod);
+  if(!row)return null;
+  const {kind,start,end}=row.endedPeriod;
+  const day=value=>new Intl.DateTimeFormat(lang==='en'?'en-GB':'ar-OM-u-nu-latn',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${value}T00:00:00Z`));
+  const when=start===end?day(start):`${day(start)} – ${day(end)}`;
+  const answer=lang==='en'
+    ?`The latest ${kind} period in the UON Hub calendar has ended: ${row.title} (${when}). No upcoming ${kind} date has been added yet. Please check the university's official calendar.`
+    :`آخر فترة ${kind==='exam'?'اختبارات':'تسجيل'} في تقويم UON Hub انتهت: ${row.title} (${when}). ما أضيف موعد قادم لين الحين، فراجع التقويم الرسمي للجامعة.`;
+  return {answer,source:row};
 }
 
 // The model sometimes opens with a welcome even when told not to; drop it unless the student greeted first.

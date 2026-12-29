@@ -5,7 +5,7 @@ import { readSSE } from './stream.mjs';
 import { PERSONA, learningRow } from './learning.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.110.8';
 
-import { conversationHistory, retrievalQuestion, rankStaff, isCasual, intent, resolveStaff, staffFollowup, selectionIndex, staffCard, publicField, relevantContext, staffLookupMode, greetingReply, serviceTopic, cleanAnswerLinks, calendarContext, stripOpening, cardSources, searchText } from './conversation.mjs';
+import { conversationHistory, retrievalQuestion, rankStaff, isCasual, intent, resolveStaff, staffFollowup, selectionIndex, staffCard, publicField, relevantContext, staffLookupMode, greetingReply, serviceTopic, cleanAnswerLinks, calendarContext, stripOpening, cardSources, searchText, endedPeriodAnswer } from './conversation.mjs';
 import { placementSources, hubSources, directServiceAnswer } from './services.mjs';
 import { hubIntent, resolveCourse, resolveProgram, summariesAnswer, groupsAnswer, planAnswer, courseAnswer, searchTerm, codeKey, SITE } from './hubdata.mjs';
 
@@ -198,6 +198,11 @@ async function gemini(q:string,lang:string,history:any[],searchQ:string,onDelta?
   if(service){
     const links=service.sources.map((x:any)=>({type:x.type,title:x.title,url:x.url,official:x.official}));
     return {...plainAnswer(service.answer,service.mode,links,true),source_cards:service.sources};
+  }
+  const over=route==='calendar'?endedPeriodAnswer(ctx,lang):null;
+  if(over){
+    const x:any=over.source,card={title:x.title,description:x.description,url:x.url,type:x.type,official:x.official};
+    return {...plainAnswer(over.answer,'calendar',[{type:x.type,title:x.title,url:x.url,official:x.official}],true),source_cards:[card]};
   }
   if(route==='people'&&!ctx.some((x:any)=>/موظف|staff|دكتور/.test(x.type+' '+x.title)))return plainAnswer(lang==='en'?'I could not match that name in the directory. What is the full name or department?':'ما قدرت أطابق الاسم في الدليل. عطيني الاسم الكامل أو القسم، وببحث عنه بدقة.','staff_clarification');
   const unavailable=()=>{
