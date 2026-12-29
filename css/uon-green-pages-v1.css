@@ -121,3 +121,27 @@ html[data-theme="light"] body[data-uon-page="confessions"] .conf-compose textare
  body[data-uon-page="confessions"] .conf-card{padding:17px!important}
  body[data-uon-page="about"] .about-grid{grid-template-columns:1fr!important}
 }
+
+/* The mint text above is for the dark theme; it is unreadable on light surfaces. */
+html[data-theme="light"] body:not(.admin-page) .view-toggle button.active,
+html[data-theme="light"] body:not(.admin-page) .course-tabs button.active,
+html[data-theme="light"] body:not(.admin-page) .v31-course-hours,
+html[data-theme="light"] body:not(.admin-page) .course-detail-meta span,
+html[data-theme="light"] body:not(.admin-page) .course-prereq-list a,
+html[data-theme="light"] body:not(.admin-page) .v31-course-college,
+html[data-theme="light"] body:not(.admin-page) .course-side-stats strong,
+html[data-theme="light"] body:not(.admin-page) .guide-college-tabs button.active,
+html[data-theme="light"] body:not(.admin-page) .useful46-filters button.active,
+html[data-theme="light"] body:not(.admin-page) .useful46-open,
+html[data-theme="light"] body:not(.admin-page) .hub-icon,
+html[data-theme="light"] body:not(.admin-page) .hub-open,
+html[data-theme="light"] body[data-uon-page="confessions"] .conf-toolbar button.active,
+html[data-theme="light"] body[data-uon-page="confessions"] .conf-reaction.active,
+html[data-theme="light"] body[data-uon-page="ratings"] .r38-stars-input button,
+html[data-theme="light"] body[data-uon-page="ratings"] .r38-star,
+html[data-theme="light"] body:not(.admin-page) .about-card strong,
+html[data-theme="light"] body[data-uon-page="gpa"] .stat strong,
+html[data-theme="light"] body[data-uon-page="gpa"] .gpa-result,
+html[data-theme="light"] body:not(.admin-page) .status-ok,
+html[data-theme="light"] body:not(.admin-page) .is-online,
+html[data-theme="light"] body:not(.admin-page) .soon-mark{color:#0b6b43!important}

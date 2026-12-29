@@ -83,3 +83,8 @@ test('model welcome openers are removed unless the student greeted',()=>{
  assert.equal(stripOpening('أهلاً وسهلاً! كيف أقدر أساعدك؟','هلا'),'أهلاً وسهلاً! كيف أقدر أساعدك؟');
  assert.equal(stripOpening('أهل الاختصاص يقولون كذا.','سؤال'),'أهل الاختصاص يقولون كذا.');
 });
+
+test('credit-hour questions are answered from the catalogue',()=>{
+ for(const q of ['كم ساعة معتمدة لمادة STAT101؟','كم ساعات مقرر STAT101','how many credits is STAT101?'])assert.ok(hubIntent(q).hours,q);
+ assert.ok(!hubIntent('كم ساعة تفتح المكتبة؟').hours);
+});

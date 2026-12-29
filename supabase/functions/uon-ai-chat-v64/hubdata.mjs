@@ -19,6 +19,7 @@ export function hubIntent(question) {
   return {
     summaries: /ملخص|شروحات|سلايد|اختبارات سابق|امتحانات سابق|اسئله سابق|نماذج اختبار|ملفات (?:ال)?(?:ماده|مقرر|مساق)|\bpdf\b|summar|notes|slides|past (?:exam|paper)/.test(q),
     groups: /قروب|قروبات|جروب|كروب|مجموعه|مجموعات|واتس|\bgroup|whatsapp/.test(q),
+    hours: /ساعا?[تهة] معتمد|ساعات (?:ال)?(?:ماده|مقرر|مساق)|كم ساع[هة] (?:ماده|مقرر|مساق)|credit ?hours?|how many credits/.test(q),
     plan: /خطه|خطط|مواد (?:ال)?تخصص|مقررات (?:ال)?تخصص|study plan|degree plan|courses (?:of|in|for)/.test(q),
   };
 }

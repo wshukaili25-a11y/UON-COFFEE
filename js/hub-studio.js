@@ -16,6 +16,7 @@
   if(main&&!document.querySelector('.hub-skip')){
    if(!main.id)main.id='hubMain';
    const skip=document.createElement('a');skip.className='hub-skip';skip.href=`#${main.id}`;
+   skip.dataset.ar='انتقل إلى المحتوى';skip.dataset.en='Skip to content';
    skip.textContent=en()?'Skip to content':'انتقل إلى المحتوى';
    main.tabIndex=-1;document.body.prepend(skip);
   }
