@@ -70,10 +70,13 @@ export function greetingReply(question, lang = 'ar') {
   const match = groups.find(([pattern]) => pattern.test(q));
   return match ? match[lang === 'en' ? 2 : 1] : null;
 }
+// Feelings or a request for advice stay ordinary chat only when no university thing is asked about.
+const asksAboutUniversity = q => /مركز|عماده|مكتبه|كليه|تخصص|برنامج|تسجيل|قبول|لائحه|رسوم|سكن|منحه|cent(?:er|re)|library|college|registration|housing/.test(q);
+
 export function isCasual(question) {
   const q = normalize(question).trim();
   if (greetingReply(question)) return true;
-  return /^(?:حياك|حيك|حياك الله|الله يحييك|حيالله|حي الله|يا هلا|يا مرحبا|هلا|هلا والله|هلا بك|هلو|هلا كيفك|مرحبا|مرحبتين|مرحبا الساع|صباح الخير|صباح النور|مساء الخير|مساء النور|شخبارك|وش اخبارك|كيف امورك|شلونك|علومك|تمام|زين|اوكي|مع السلامه|باي|العفو|يعطيك العافيه|الله يعافيك|السلام عليكم|وعليكم السلام|كيفك|كيف حالك|شكرا|شكرا لك|مشكور|تسلم|من انت|منو انت|وش اسمك|ايش اسمك|وش تقدر تسوي|ايش تقدر تسوي|كيف تساعدني|hi|hello|hey|thanks|thank you|how are you)[!؟?.\s]*$/.test(q) || /(?:متوتر|متوتره|قلقان|قلقانه|مضغوط|مضغوطه|طفشان|تعبان|نصيحه|تنصحني|نظم وقتي|انظم وقتي|نكتة|نكته|stressed|anxious|study tips|motivat)/.test(q);
+  return /^(?:حياك|حيك|حياك الله|الله يحييك|حيالله|حي الله|يا هلا|يا مرحبا|هلا|هلا والله|هلا بك|هلو|هلا كيفك|مرحبا|مرحبتين|مرحبا الساع|صباح الخير|صباح النور|مساء الخير|مساء النور|شخبارك|وش اخبارك|كيف امورك|شلونك|علومك|تمام|زين|اوكي|مع السلامه|باي|العفو|يعطيك العافيه|الله يعافيك|السلام عليكم|وعليكم السلام|كيفك|كيف حالك|شكرا|شكرا لك|مشكور|تسلم|من انت|منو انت|وش اسمك|ايش اسمك|وش تقدر تسوي|ايش تقدر تسوي|كيف تساعدني|hi|hello|hey|thanks|thank you|how are you)[!؟?.\s]*$/.test(q) || !asksAboutUniversity(q) && /(?:متوتر|متوتره|قلقان|قلقانه|مضغوط|مضغوطه|طفشان|تعبان|نصيحه|تنصحني|نظم وقتي|انظم وقتي|نكتة|نكته|stressed|anxious|study tips|motivat)/.test(q);
 }
 
 export function intent(question) {
