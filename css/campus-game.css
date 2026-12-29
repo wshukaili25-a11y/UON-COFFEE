@@ -1,0 +1,15 @@
+.campus-page{max-width:1100px;margin:0 auto;padding:16px}
+.campus-page h1{margin:0 0 4px;font-size:1.4rem}
+.campus-page p{margin:0 0 10px;color:var(--muted)}
+.campus-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.campus-bar select{flex:1;min-width:180px}
+.campus-stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#campusCanvas{display:block;width:100%;height:min(68vh,640px);touch-action:none}
+#campusStatus{margin:8px 0;font-weight:800;color:inherit}
+.campus-pad{position:absolute;inset-inline-end:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px;direction:ltr}
+.campus-pad button{border:0;border-radius:14px;background:rgba(16,37,28,.72);color:#fff;font-size:1.3rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.campus-pad [data-move=up]{grid-column:2}
+.campus-pad [data-move=left]{grid-row:2;grid-column:1}
+.campus-pad [data-move=down]{grid-row:2;grid-column:2}
+.campus-pad [data-move=right]{grid-row:2;grid-column:3}
+.campus-credit{font-size:.75rem}

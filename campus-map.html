@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07110d">
+  <title>تمشّى في الحرم | خريطة جامعة نزوى | UON Hub</title>
+  <meta name="description" content="خريطة تفاعلية لحرم جامعة نزوى: تحكم بطالب وامشِ بين المباني واعرف الطريق.">
+  <link rel="stylesheet" href="css/app.css?v=67.0.1">
+  <link rel="stylesheet" href="css/uon-green-system-v1.css?v=67.0.1">
+  <link rel="stylesheet" href="css/uon-green-pages-v1.css?v=67.0.1">
+  <link rel="stylesheet" href="css/campus-game.css?v=1">
+</head>
+<body data-uon-page="campus-map">
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html" aria-label="UON Hub"><span class="brand-mark" aria-hidden="true">U</span><span class="brand-name">UON <b>Hub</b></span></a>
+    <div class="nav-actions"><a class="btn" href="university-guide.html">دليل الجامعة</a></div>
+  </div>
+</header>
+<main class="campus-page">
+  <h1>تمشّى في الحرم</h1>
+  <p>تحرّك بالأسهم أو WASD (وShift للركض)، أو بالأزرار على الشاشة. اختر وجهتك ويظهر لك الطريق.</p>
+  <div class="campus-bar">
+    <select id="campusPlace" aria-label="وين تبي تروح؟"><option value="">وين تبي تروح؟</option></select>
+    <button class="btn primary" type="button" id="campusWalk">ودّني هناك</button>
+    <button class="btn" type="button" id="campusOverview" aria-pressed="false">كل الحرم</button>
+  </div>
+  <div class="campus-stage">
+    <canvas id="campusCanvas" role="img" aria-label="خريطة الحرم الجامعي"></canvas>
+    <div class="campus-pad" aria-label="أزرار الحركة">
+      <button type="button" data-move="up" aria-label="فوق">▲</button>
+      <button type="button" data-move="left" aria-label="يسار">◀</button>
+      <button type="button" data-move="down" aria-label="تحت">▼</button>
+      <button type="button" data-move="right" aria-label="يمين">▶</button>
+    </div>
+  </div>
+  <p id="campusStatus" aria-live="polite">جاري تحميل الخريطة…</p>
+  <p class="campus-credit">الخريطة تقريبية من بيانات <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (ODbL)، وليست خريطة رسمية. مداخل المباني غير محددة.</p>
+</main>
+<script type="module" src="js/campus-game.js?v=1"></script>
+</body>
+</html>
