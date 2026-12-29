@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildGrid, centroid, distanceToPolygon, findPath, inPolygon, isBlocked, places } from '../js/campus-map-core.js';
+import { buildGrid, centroid, distanceToPolygon, findPath, formatTime, inPolygon, isBlocked, parseChallenge, pickChallenge, places } from '../js/campus-map-core.js';
 
 const map = JSON.parse(readFileSync(new URL('../data/campus-map.json', import.meta.url), 'utf8'));
 
@@ -22,4 +22,22 @@ test('every named place on the real map can be walked to from the bus parking', 
   const unreachable = list.filter(p => !findPath(grid, start, centroid(p.pts), (x, y) => distanceToPolygon(x, y, p.pts) <= 7).length);
   assert.deepEqual(unreachable.map(p => p.en), []);
   assert.ok(list.length > 30);
+});
+
+test('a challenge seed gives everyone the same five reachable buildings', () => {
+  const list = places(map), start = [0, 0];
+  for (const seed of [1, 42, 999999]) {
+    const goals = pickChallenge(list, seed, start);
+    assert.equal(new Set(goals.map(p => p.en)).size, 5);
+    assert.deepEqual(pickChallenge([...list].reverse(), seed, start).map(p => p.en), goals.map(p => p.en));
+    assert.ok(goals.every(p => distanceToPolygon(0, 0, p.pts) > 60));
+  }
+  assert.notDeepEqual(pickChallenge(list, 1, start), pickChallenge(list, 2, start));
+});
+
+test('challenge links accept only sensible numbers', () => {
+  assert.deepEqual(parseChallenge('?c=42&t=133'), { wanted: true, seed: 42, rival: 133 });
+  assert.deepEqual(parseChallenge('?challenge'), { wanted: true, seed: null, rival: null });
+  assert.deepEqual(parseChallenge('?c=<x>&t=5'), { wanted: false, seed: null, rival: null });
+  assert.equal(formatTime(133), '2:13');
 });

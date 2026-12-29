@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#07110d">
   <title>تمشّى في الحرم | خريطة جامعة نزوى | UON Hub</title>
   <meta name="description" content="خريطة تفاعلية لحرم جامعة نزوى: تحكم بطالب وامشِ بين المباني واعرف الطريق.">
+  <meta property="og:type" content="website"><meta property="og:title" content="تحدي الحرم | جامعة نزوى"><meta property="og:description" content="لاقي 5 مباني بأسرع وقت وتحدَّ ربعك.">
   <link rel="stylesheet" href="css/app.css?v=67.0.1">
   <link rel="stylesheet" href="css/uon-green-system-v1.css?v=67.0.1">
   <link rel="stylesheet" href="css/uon-green-pages-v1.css?v=67.0.1">
-  <link rel="stylesheet" href="css/campus-game.css?v=6">
+  <link rel="stylesheet" href="css/campus-game.css?v=7">
 </head>
 <body data-uon-page="campus-map">
 <header class="site-header">
@@ -35,7 +36,9 @@
     <canvas id="campusCanvas" role="img" aria-label="مشهد ثلاثي الأبعاد للحرم الجامعي"></canvas>
     <canvas id="campusMini" aria-label="خريطة مصغرة"></canvas>
     <p id="campusStatus" aria-live="polite">جاري تحميل الحرم…</p>
+    <section id="campusCard" aria-live="polite" hidden></section>
     <div class="campus-pad" aria-label="أزرار الحركة">
+      <button type="button" id="campusRun" aria-label="ركض" aria-pressed="false">🏃</button>
       <button type="button" data-move="up" aria-label="فوق">▲</button>
       <button type="button" data-move="left" aria-label="يسار">◀</button>
       <button type="button" data-move="down" aria-label="تحت">▼</button>
@@ -44,6 +47,6 @@
   </div>
   <p class="campus-credit">مواقع المباني وأشكالها من بيانات <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (ODbL)، وليست خريطة رسمية. الواجهات والارتفاعات والأشجار تقريبية وليست صورًا للمباني الحقيقية.</p>
 </main>
-<script type="module" src="js/campus-game.js?v=6"></script>
+<script type="module" src="js/campus-game.js?v=7"></script>
 </body>
 </html>

@@ -20,3 +20,13 @@
 .campus-look{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px}
 .campus-look button{border:0;border-radius:10px;padding:8px 12px;background:transparent;color:inherit;font:inherit;font-weight:800;cursor:pointer}
 .campus-look button[aria-pressed=true],#campusHunt[aria-pressed=true]{background:#1f6b4a;color:#fff}
+#campusCard{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;background:#0e3b28;color:#fff;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#campusCard[hidden]{display:none}
+#campusCard h2{margin:0;font-size:1.2rem;color:#fff}
+.campus-page #campusCard p{margin:0;color:#dcece3}
+.campus-page #campusCard .campus-time{font-size:3rem;font-weight:800;color:#f0a020;line-height:1.2}
+#campusCard .btn{justify-content:center;text-align:center}
+#campusCard .btn:not(.primary){background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+#campusCard [hidden]{display:none}
+.campus-pad #campusRun{grid-column:3;grid-row:1}
+.campus-pad #campusRun[aria-pressed=true]{background:#f0a020}
