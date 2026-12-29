@@ -194,6 +194,12 @@ export function cardSources(context, limit=4){
   return (named.length?named:linked).slice(0,limit);
 }
 
+// The database search keeps the whole Arabic block, so "المكتبة؟" would be a
+// word of its own and match nothing: drop Arabic punctuation before searching.
+export function searchText(value){
+  return String(value||'').replace(/[\u0609-\u060D\u061B-\u061F\u066A-\u066D\u06D4]/g,' ').trim();
+}
+
 // Source cards carry verified destinations; the plain-text answer must not
 // display empty Markdown links if the model omits a destination.
 export function cleanAnswerLinks(value){
