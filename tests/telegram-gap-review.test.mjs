@@ -135,3 +135,14 @@ test('gapsList shows nothing-pending text once the only gap is gone', async () =
   await sandbox.gapsList('555', 10);
   assert.match(edited.at(-1).text, /ما فيه أسئلة بدون جواب/);
 });
+
+test('the stats summary shows counts, and says unavailable when a count fails', async () => {
+  const code = readFileSync(new URL('../supabase/functions/telegram-admin-v42/index.ts', import.meta.url), 'utf8');
+  const fn = code.slice(code.indexOf('async function countRows('), code.indexOf('\nasync function forward('));
+  const sandbox = { db: { from: table => ({ select: () => ({ eq: async () => table === 'uon_ai_knowledge' ? { count: null, error: {} } : { count: 4, error: null } }) }) } };
+  vm.createContext(sandbox);
+  vm.runInContext(stripTypeScriptTypes(fn), sandbox);
+  const text = await sandbox.statsText();
+  assert.match(text, /أسئلة بدون جواب: 4/);
+  assert.match(text, /تنتظر الاعتماد: غير متاح/);
+});

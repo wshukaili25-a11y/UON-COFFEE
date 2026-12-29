@@ -164,34 +164,6 @@
     {
       "source": "/404",
       "destination": "/404.html"
-    },
-    {
-      "source": "/(.*).map",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/README(.*)",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/(.*).sql",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/.git/(.*)",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/.github/(.*)",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/scripts/(.*)",
-      "destination": "/404.html"
-    },
-    {
-      "source": "/supabase/(.*)",
-      "destination": "/404.html"
     }
   ]
 }
