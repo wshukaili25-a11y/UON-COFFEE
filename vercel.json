@@ -122,6 +122,51 @@
       "source": "/c/:code",
       "destination": "/course.html?code=:code",
       "permanent": false
+    },
+    {
+      "source": "/supabase/(.*)",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/scripts/(.*)",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/tests/(.*)",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/docs/(.*)",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/.git/(.*)",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/.github/(.*)",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.md",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.sql",
+      "destination": "/not-found",
+      "permanent": false
+    },
+    {
+      "source": "/(.*)\\.map",
+      "destination": "/not-found",
+      "permanent": false
     }
   ],
   "rewrites": [
