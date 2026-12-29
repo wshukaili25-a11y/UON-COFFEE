@@ -1,4 +1,5 @@
 import { THREE, GATE, buildCampus, ribbon, student } from './campus-scene.js';
+import { addLife } from './campus-life.js';
 import { bounds, buildGrid, centroid, distanceToPolygon, findPath, isBlocked, places } from './campus-map-core.js';
 
 const $ = id => document.getElementById(id);
@@ -9,6 +10,12 @@ let map, grid, view, list, renderer, scene, camera, sun, avatar, routeMesh;
 let target = null, route = [], autoWalk = false, expanded = false, routeAge = 0, last = 0;
 let labels = [], phase = 0, stride = 0, heading = Math.PI, orbit = 0, pitch = .32, dragging = null;
 const player = { x: 0, y: 0 };
+let female = false, live = () => {}, clock = 0;
+// Building hunt: find the named building without the guide line.
+let hunt = null, note = null;
+
+const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const store = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
 
 const arrivedAt = place => (x, y) => distanceToPolygon(x, y, place.pts) <= ARRIVE;
 const english = () => document.documentElement.lang === 'en';
@@ -16,10 +23,12 @@ const clearance = (x, y) => map.buildings.reduce((best, b) => (b.kind === 'roof'
 
 function updateRoute() {
   routeAge = 0;
-  route = target ? findPath(grid, [player.x, player.y], centroid(target.pts), (x, y) => distanceToPolygon(x, y, target.pts) <= ARRIVE - 2) : [];
+  const path = target ? findPath(grid, [player.x, player.y], centroid(target.pts), (x, y) => distanceToPolygon(x, y, target.pts) <= ARRIVE - 2) : [];
+  // The first point is the cell the student is already standing in.
+  route = path.length > 1 ? path.slice(1) : path;
   if (routeMesh) { scene.remove(routeMesh); routeMesh.geometry.dispose(); routeMesh = null; }
-  if (route.length > 1) {
-    routeMesh = ribbon([[player.x, player.y], ...route.slice(1)], .5, .14, new THREE.MeshBasicMaterial({ color: '#ff7a1a', side: THREE.DoubleSide }));
+  if (route.length) {
+    routeMesh = ribbon([[player.x, player.y], ...route], .5, .14, new THREE.MeshBasicMaterial({ color: '#ff7a1a', side: THREE.DoubleSide }));
     scene.add(routeMesh);
   }
 }
@@ -124,10 +133,43 @@ function drawMini() {
   ctx.fillStyle = '#d5232b'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
 }
 
+function nextGoal(score) {
+  const far = list.filter(p => distanceToPolygon(player.x, player.y, p.pts) > 40);
+  hunt = { score, goal: far[Math.floor(Math.random() * far.length)], began: clock, hinted: false };
+  choose(null);
+}
+
+function toggleHunt() {
+  if (hunt) { note = null; hunt = null; choose(null); } else nextGoal(0);
+  $('campusHunt').setAttribute('aria-pressed', String(Boolean(hunt)));
+}
+
+function checkHunt() {
+  if (!hunt || distanceToPolygon(player.x, player.y, hunt.goal.pts) > ARRIVE) return;
+  const score = hunt.score + (hunt.hinted ? 0 : 1), best = Math.max(score, Number(read('uon-campus-best')) || 0);
+  store('uon-campus-best', best);
+  note = { until: clock + 3, text: english() ? `Found ${hunt.goal.en}! Score ${score}, best ${best}` : `لقيت ${hunt.goal.ar} ✅ نقاطك ${score}، وأفضل نتيجة ${best}` };
+  nextGoal(score);
+}
+
+function wear(isFemale) {
+  female = isFemale;
+  if (avatar) scene.remove(avatar);
+  avatar = student(female);
+  scene.add(avatar);
+  store('uon-campus-look', female ? 'female' : 'male');
+  for (const button of document.querySelectorAll('[data-look]')) button.setAttribute('aria-pressed', String((button.dataset.look === 'female') === female));
+}
+
 function status() {
   let text;
-  if (target) {
-    const metres = route.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - route[i][0], p[1] - route[i][1]), 0);
+  if (note && clock < note.until) text = note.text;
+  else if (hunt && !target) {
+    const seconds = Math.floor(clock - hunt.began), time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    text = english() ? `Find: ${hunt.goal.en} · ${time} · score ${hunt.score}` : `دوّر على: ${hunt.goal.ar} · ${time} · نقاطك ${hunt.score}`;
+  } else if (target) {
+    const from = [[player.x, player.y], ...route];
+    const metres = route.reduce((sum, p, i) => sum + Math.hypot(p[0] - from[i][0], p[1] - from[i][1]), 0);
     if (arrivedAt(target)(player.x, player.y)) text = english() ? `You reached ${target.en} ✅` : `وصلت: ${target.ar} ✅`;
     else if (route.length) text = english() ? `${target.en}: about ${Math.round(metres)} m. Follow the orange line.` : `${target.ar}: باقي تقريبًا ${Math.round(metres)} متر. اتبع الخط البرتقالي.`;
     else text = english() ? `No walking route found to ${target.en}.` : `ما لقيت طريق إلى ${target.ar}.`;
@@ -140,9 +182,11 @@ function status() {
 
 function frame(now) {
   const dt = Math.min((now - last) / 1000 || 0, .05);
-  last = now; routeAge += dt;
+  last = now; routeAge += dt; clock += dt;
   move(dt);
   if (target && routeAge > .6) updateRoute();
+  live(dt, clock, player);
+  checkHunt();
   resize(); place();
   renderer.render(scene, camera);
   drawMini(); status();
@@ -152,7 +196,7 @@ function frame(now) {
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run' };
 
 function controls() {
-  addEventListener('keydown', e => { if (KEYS[e.code] && !/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) { keys.add(KEYS[e.code]); e.preventDefault(); } });
+  addEventListener('keydown', e => { if (e.code === 'KeyC' && !e.repeat) wear(!female); if (KEYS[e.code] && !/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) { keys.add(KEYS[e.code]); e.preventDefault(); } });
   addEventListener('keyup', e => keys.delete(KEYS[e.code]));
   addEventListener('blur', () => keys.clear());
   for (const button of document.querySelectorAll('[data-move]')) {
@@ -180,8 +224,14 @@ function controls() {
     expand(false);
   });
   $('campusPlace').addEventListener('change', e => { choose(e.target.value === '' ? null : list[Number(e.target.value)]); e.target.blur(); });
-  $('campusWalk').addEventListener('click', e => { e.currentTarget.blur(); if (target) { updateRoute(); autoWalk = true; orbit = 0; expand(false); } else $('campusPlace').focus(); });
-  $('campusLook').addEventListener('change', e => { scene.remove(avatar); avatar = student(e.target.value === 'female'); scene.add(avatar); e.target.blur(); });
+  $('campusWalk').addEventListener('click', e => {
+    e.currentTarget.blur();
+    // During the hunt this button is the hint: it walks there, without a point.
+    if (hunt && !target) { hunt.hinted = true; choose(hunt.goal); }
+    if (target) { updateRoute(); autoWalk = true; orbit = 0; expand(false); } else $('campusPlace').focus();
+  });
+  $('campusHunt').addEventListener('click', e => { e.currentTarget.blur(); toggleHunt(); });
+  for (const button of document.querySelectorAll('[data-look]')) button.addEventListener('click', () => { button.blur(); wear(button.dataset.look === 'female'); });
 }
 
 async function start() {
@@ -211,8 +261,8 @@ async function start() {
   sun.shadow.bias = -.0005;
   scene.add(sun, sun.target);
   labels = buildCampus(scene, map, grid);
-  avatar = student(false);
-  scene.add(avatar);
+  live = addLife(scene, map, grid);
+  wear(read('uon-campus-look') === 'female');
 
   // Start just outside the entrance gate, facing into the campus.
   [player.x, player.y] = [GATE[0], GATE[1] - 24];
@@ -221,7 +271,7 @@ async function start() {
 
   $('campusPlace').append(...list.map((p, i) => new Option(english() ? p.en : p.ar, String(i))));
   controls();
-  window.campusGame = { player, get route() { return route; }, get camera() { return camera; } };
+  window.campusGame = { player, get avatar() { return avatar; }, get route() { return route; }, get camera() { return camera; } };
   requestAnimationFrame(frame);
 }
 

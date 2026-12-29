@@ -319,29 +319,55 @@ export function buildCampus(scene, map, grid) {
   return labels;
 }
 
-// An original student character built from simple shapes: dishdasha and kumma, or abaya.
-export function student(female) {
+// Original student characters built from simple shapes: dishdasha and kumma, or abaya and hijab.
+const materials = new Map();
+const paint = color => materials.get(color) || materials.set(color, new THREE.MeshLambertMaterial({ color })).get(color);
+
+export function student(female, accent = '#2456a6') {
   const group = new THREE.Group();
   const part = (geometry, color, x, y, z, parent = group) => {
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color }));
+    const mesh = new THREE.Mesh(geometry, paint(color));
     mesh.position.set(x, y, z); mesh.castShadow = true; parent.add(mesh); return mesh;
   };
-  const robe = female ? '#1d1d24' : '#f7f5ee', skin = '#c68a5e';
-  part(new THREE.CylinderGeometry(.2, .34, 1.05, 16), robe, 0, .85, 0);
-  part(new THREE.SphereGeometry(.21, 16, 10), robe, 0, 1.36, 0);
-  part(new THREE.SphereGeometry(.17, 20, 14), skin, 0, 1.63, 0);
-  if (female) part(new THREE.SphereGeometry(.2, 20, 14, 0, Math.PI * 2, 0, Math.PI * .62), robe, 0, 1.65, -.035).rotation.x = -.45;
-  else part(new THREE.CylinderGeometry(.14, .17, .13, 16), '#d9e4ea', 0, 1.79, 0);
-  for (const x of [-.06, .06]) part(new THREE.SphereGeometry(.022, 8, 6), '#221a14', x, 1.65, .16);
-  part(new THREE.BoxGeometry(.34, .42, .16), '#2456a6', 0, 1.12, -.27);
+  const robe = female ? '#1c1c23' : '#f7f5ee', skin = '#c68a5e';
+  // Body: the abaya flares more at the hem than the dishdasha.
+  part(new THREE.CylinderGeometry(.19, female ? .4 : .31, female ? 1.12 : 1.05, 20), robe, 0, female ? .82 : .85, 0);
+  part(new THREE.SphereGeometry(.2, 18, 12), robe, 0, 1.36, 0).scale.set(1.15, .8, .9);
+  part(new THREE.CylinderGeometry(.065, .075, .1, 10), skin, 0, 1.49, 0);
+  part(new THREE.SphereGeometry(.165, 22, 16), skin, 0, 1.64, 0).scale.set(.95, 1.08, .95);
+  for (const x of [-.058, .058]) {
+    part(new THREE.SphereGeometry(.026, 10, 8), '#ffffff', x, 1.66, .142);
+    part(new THREE.SphereGeometry(.015, 8, 6), '#2a1b12', x, 1.66, .164);
+    part(new THREE.BoxGeometry(.06, .012, .012), '#3a271b', x, 1.708, .152);
+  }
+  part(new THREE.SphereGeometry(.022, 8, 6), '#b77a50', 0, 1.62, .158);
+  part(new THREE.TorusGeometry(.035, .007, 6, 12, Math.PI), '#8a3f3a', 0, 1.585, .147).rotation.z = Math.PI;
+  if (female) {
+    // Hijab: a hood open at the face, draped over the shoulders, with a coloured edge.
+    part(new THREE.SphereGeometry(.205, 26, 18, Math.PI * .5 + .95, Math.PI * 2 - 1.9, 0, Math.PI * .78), '#2b2b36', 0, 1.645, -.008).material.side = THREE.DoubleSide;
+    part(new THREE.SphereGeometry(.2, 24, 10, 0, Math.PI * 2, 0, Math.PI * .3), '#2b2b36', 0, 1.66, -.004);
+    part(new THREE.TorusGeometry(.148, .016, 8, 30), accent, 0, 1.645, .105).scale.set(1, 1.16, 1);
+    part(new THREE.CylinderGeometry(.12, .3, .34, 18), '#2b2b36', 0, 1.34, -.02);
+    part(new THREE.CylinderGeometry(.385, .405, .05, 20), accent, 0, .3, 0);
+    part(new THREE.BoxGeometry(.2, .24, .12), accent, .34, .86, 0);
+    part(new THREE.TorusGeometry(.2, .012, 6, 20, Math.PI), accent, .27, 1.12, 0).rotation.set(0, 0, -1.2);
+  } else {
+    // Kumma with a stitched band, the tassel of the dishdasha, and a backpack.
+    part(new THREE.CylinderGeometry(.13, .162, .13, 20), '#eef1f2', 0, 1.8, 0);
+    part(new THREE.CylinderGeometry(.163, .165, .045, 20), accent, 0, 1.755, 0);
+    part(new THREE.CylinderGeometry(.008, .016, .24, 6), '#cbb894', .045, 1.28, .215).rotation.x = -.12;
+    part(new THREE.BoxGeometry(.34, .42, .16), accent, 0, 1.12, -.27);
+    part(new THREE.BoxGeometry(.24, .16, .04), '#1d2b45', 0, 1.02, -.36);
+  }
   const limb = (x, y, length, radius, color, foot) => {
     const pivot = new THREE.Group(); pivot.position.set(x, y, 0); group.add(pivot);
-    part(new THREE.CylinderGeometry(radius, radius, length, 8), color, 0, -length / 2, 0, pivot);
-    part(foot ? new THREE.BoxGeometry(.13, .09, .26) : new THREE.SphereGeometry(.065, 8, 6), foot ? '#6b4527' : skin, 0, -length - .02, foot ? .05 : 0, pivot);
+    part(new THREE.CylinderGeometry(radius, radius * .85, length, 8), color, 0, -length / 2, 0, pivot);
+    part(foot ? new THREE.BoxGeometry(.13, .09, .26) : new THREE.SphereGeometry(.058, 10, 8), foot ? (female ? '#111116' : '#6b4527') : skin, 0, -length - .02, foot ? .05 : 0, pivot);
     return pivot;
   };
   const legs = [limb(-.11, .55, .48, .065, robe, true), limb(.11, .55, .48, .065, robe, true)];
-  const arms = [limb(-.3, 1.32, .55, .058, robe), limb(.3, 1.32, .55, .058, robe)];
+  const arms = [limb(-.27, 1.38, .56, .066, robe), limb(.27, 1.38, .56, .066, robe)];
+  arms[0].rotation.z = -.09; arms[1].rotation.z = .09;
   group.userData.pose = (phase, amount) => {
     const swing = Math.sin(phase) * .65 * amount;
     legs[0].rotation.x = swing; legs[1].rotation.x = -swing;

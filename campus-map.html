@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="css/app.css?v=67.0.1">
   <link rel="stylesheet" href="css/uon-green-system-v1.css?v=67.0.1">
   <link rel="stylesheet" href="css/uon-green-pages-v1.css?v=67.0.1">
-  <link rel="stylesheet" href="css/campus-game.css?v=4">
+  <link rel="stylesheet" href="css/campus-game.css?v=6">
 </head>
 <body data-uon-page="campus-map">
 <header class="site-header">
@@ -20,11 +20,15 @@
 </header>
 <main class="campus-page">
   <h1>تمشّى في الحرم</h1>
-  <p>للأمام والخلف بالأسهم أو W وS، والدوران يمين ويسار، وShift للركض. اسحب على المشهد عشان تتلفت.</p>
+  <p>للأمام والخلف بالأسهم أو W وS، والدوران يمين ويسار، وShift للركض. اسحب على المشهد عشان تتلفت، وC تبدّل بين الطالب والطالبة.</p>
   <div class="campus-bar">
     <select id="campusPlace" aria-label="وين تبي تروح؟"><option value="">وين تبي تروح؟</option></select>
-    <select id="campusLook" aria-label="الشخصية"><option value="male">طالب</option><option value="female">طالبة</option></select>
+    <div class="campus-look" role="group" aria-label="الشخصية">
+      <button type="button" data-look="male" aria-pressed="true">👦 طالب</button>
+      <button type="button" data-look="female" aria-pressed="false">👧 طالبة</button>
+    </div>
     <button class="btn primary" type="button" id="campusWalk">ودّني هناك</button>
+    <button class="btn" type="button" id="campusHunt" aria-pressed="false">🎯 تحدي المباني</button>
     <button class="btn" type="button" id="campusOverview" aria-pressed="false">الخريطة</button>
   </div>
   <div class="campus-stage">
@@ -40,6 +44,6 @@
   </div>
   <p class="campus-credit">مواقع المباني وأشكالها من بيانات <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (ODbL)، وليست خريطة رسمية. الواجهات والارتفاعات والأشجار تقريبية وليست صورًا للمباني الحقيقية.</p>
 </main>
-<script type="module" src="js/campus-game.js?v=4"></script>
+<script type="module" src="js/campus-game.js?v=6"></script>
 </body>
 </html>
