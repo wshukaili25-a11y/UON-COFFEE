@@ -46,6 +46,15 @@
     <p id="gpaDraftStatus" class="gpa-draft-status" role="status" aria-live="polite" data-ar="تُحفظ مدخلاتك تلقائيًا على هذا الجهاز فقط." data-en="Your inputs are saved automatically on this device only.">تُحفظ مدخلاتك تلقائيًا على هذا الجهاز فقط.</p>
     <div class="gpa-table-wrap"><table class="gpa-table"><thead><tr><th data-ar="المادة" data-en="Course">المادة</th><th data-ar="الساعات" data-en="Credits">الساعات</th><th data-ar="التقدير الجديد" data-en="New grade">التقدير الجديد</th><th data-ar="معادة؟" data-en="Repeated?">معادة؟</th><th data-ar="التقدير السابق" data-en="Previous grade">التقدير السابق</th><th data-ar="صافي النقاط" data-en="Net points">صافي النقاط</th><th><span class="sr-only" data-ar="إجراء" data-en="Action">إجراء</span></th></tr></thead><tbody id="courses"></tbody></table></div>
    </section>
+   <section class="gpa-panel" aria-labelledby="targetTitle">
+    <h2 id="targetTitle" data-ar="المعدل المستهدف" data-en="Target GPA">المعدل المستهدف</h2>
+    <div class="gpa-basics">
+     <div class="gpa-field"><label for="targetGpa" data-ar="التراكمي الذي تريد الوصول إليه" data-en="Cumulative GPA you want">التراكمي الذي تريد الوصول إليه</label><input id="targetGpa" type="number" min="0" max="4" step=".01" inputmode="decimal" placeholder="3.00"></div>
+     <div class="gpa-field"><label for="nextHours" data-ar="ساعات الفصل" data-en="Semester credit hours">ساعات الفصل</label><input id="nextHours" type="number" min="0" step=".5" inputmode="decimal"></div>
+    </div>
+    <p id="targetResult" class="gpa-note" role="status" aria-live="polite"></p>
+    <p class="gpa-draft-status" data-ar="يعتمد على معدلك وساعاتك أعلاه، ويحسب المواد المعادة المضافة في الجدول. إذا تركت ساعات الفصل فارغة نأخذ مجموع ساعات الجدول." data-en="Uses your GPA and hours above, including repeated courses in the table. Leave semester hours empty to use the table total.">يعتمد على معدلك وساعاتك أعلاه، ويحسب المواد المعادة المضافة في الجدول. إذا تركت ساعات الفصل فارغة نأخذ مجموع ساعات الجدول.</p>
+   </section>
   </div>
  </main>
  <section class="gpa-legal"><div class="gpa-legal-note" role="note"><strong data-ar="تنبيه:" data-en="Notice:">تنبيه:</strong> <span data-ar="UON Hub مشروع طلابي مستقل وغير تابع رسميًا لجامعة نزوى. جميع الشعارات والأسماء المستخدمة تعود لمالكيها، ويهدف الموقع إلى تسهيل وصول الطلبة إلى الخدمات والمعلومات." data-en="UON Hub is an independent student project and is not officially affiliated with the University of Nizwa. All logos and names belong to their respective owners. The website aims to make student services and information easier to access.">UON Hub مشروع طلابي مستقل وغير تابع رسميًا لجامعة نزوى. جميع الشعارات والأسماء المستخدمة تعود لمالكيها، ويهدف الموقع إلى تسهيل وصول الطلبة إلى الخدمات والمعلومات.</span></div></section>
@@ -56,7 +65,7 @@
   const logo='/assets/uonhub-logo-original-20260904.jpeg';
   document.querySelectorAll('.site-header .v176-brand > span,#v176SideMenu .v176-brand > span').forEach(mark=>{mark.classList.add('gpa-shell-logo');mark.replaceChildren();const img=document.createElement('img');img.src=logo;img.alt='';img.width=42;img.height=42;mark.append(img)});
  </script>
- <script type="module" src="js/gpa.js?v=67.0.0"></script>
+ <script type="module" src="js/gpa.js?v=68.0.0"></script>
  <script type="module" src="js/runtime-guard.js?v=67.0.0"></script>
  <script type="module" src="/js/pwa-init.js?v=67.0.2"></script>
 </body>
