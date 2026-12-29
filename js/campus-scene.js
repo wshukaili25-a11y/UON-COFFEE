@@ -3,6 +3,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 import { bounds, centroid, distanceToPolygon, isBlocked } from './campus-map-core.js';
 
 export { THREE };
+// Where the entrance road crosses between the two front car parks.
+export const GATE = [-7, -186];
 
 // Repeatable pseudo-random numbers, so the campus looks the same on every visit.
 function random(seed) {
@@ -24,27 +26,127 @@ function speckle(ctx, w, h, colours, count, rand) {
   for (let i = 0; i < count; i++) { ctx.fillStyle = colours[i % colours.length]; ctx.fillRect(rand() * w, rand() * h, 2, 2); }
 }
 
-// One tile is a 4 m wide, 4 m tall bay with an arched window.
-function facade(wall, trim, rand) {
+// One tile is a 4 m wide bay, one storey tall: the low cream blocks of the initial campus.
+function classroomFacade(rand) {
   return canvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = wall; ctx.fillRect(0, 0, w, h);
-    speckle(ctx, w, h, ['rgba(0,0,0,.05)', 'rgba(255,255,255,.08)'], 900, rand);
-    ctx.fillStyle = trim; ctx.fillRect(0, 0, w, 14); ctx.fillRect(0, h - 8, w, 8);
-    const arch = (x, y, ww, wh) => { ctx.beginPath(); ctx.moveTo(x, y + wh); ctx.lineTo(x, y + ww / 2); ctx.arc(x + ww / 2, y + ww / 2, ww / 2, Math.PI, 0); ctx.lineTo(x + ww, y + wh); ctx.closePath(); ctx.fill(); };
-    ctx.fillStyle = trim; arch(70, 48, 116, 168);
-    const glass = ctx.createLinearGradient(0, 60, 0, 210);
-    glass.addColorStop(0, '#8fb6cf'); glass.addColorStop(1, '#2e4a5e');
-    ctx.fillStyle = glass; arch(82, 60, 92, 150);
-    ctx.fillStyle = trim; ctx.fillRect(125, 60, 6, 150); ctx.fillRect(82, 130, 92, 6);
-    ctx.fillRect(62, 214, 132, 10);
+    ctx.fillStyle = '#ece0c2'; ctx.fillRect(0, 0, w, h);
+    speckle(ctx, w, h, ['rgba(0,0,0,.04)', 'rgba(255,255,255,.08)'], 900, rand);
+    ctx.fillStyle = '#d9cba9'; ctx.fillRect(0, h - 22, w, 22);
+    ctx.fillStyle = '#f7f3e8'; ctx.fillRect(58, 66, 140, 80);
+    ctx.fillStyle = '#31414d'; ctx.fillRect(66, 74, 124, 64);
+    ctx.fillStyle = '#f7f3e8'; ctx.fillRect(125, 74, 6, 64);
   });
 }
+
+// White stucco, arched glass doors and green metalwork, as on the main library.
+function hallFacade(rand) {
+  return canvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#f4f1e8'; ctx.fillRect(0, 0, w, h);
+    speckle(ctx, w, h, ['rgba(0,0,0,.04)', 'rgba(255,255,255,.1)'], 900, rand);
+    const arch = (x, y, ww, wh) => { ctx.beginPath(); ctx.moveTo(x, y + wh); ctx.lineTo(x, y + ww / 3); ctx.quadraticCurveTo(x + ww / 2, y - ww / 6, x + ww, y + ww / 3); ctx.lineTo(x + ww, y + wh); ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = '#1f6b4a'; ctx.fillRect(0, 10, w, 16); arch(52, 56, 152, 200);
+    const glass = ctx.createLinearGradient(0, 60, 0, h);
+    glass.addColorStop(0, '#6f8b96'); glass.addColorStop(1, '#26343b');
+    ctx.fillStyle = glass; arch(62, 70, 132, 186);
+    ctx.fillStyle = '#c7ccd0'; ctx.fillRect(125, 66, 6, 190); ctx.fillRect(62, 132, 132, 5);
+  });
+}
+
+// Ribbed beige sheeting that edges the walkway roofs.
+function ribs() {
+  return canvasTexture(128, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#cdb78b'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#b49c6f';
+    for (let x = 0; x < w; x += 16) ctx.fillRect(x, 0, 6, h);
+  });
+}
+
+const HALL = /المكتبة|قاعة|عمادة|كلية/;
+const areaOf = pts => pts.reduce((sum, [x, y], i) => { const [u, v] = pts[(i + 1) % pts.length]; return sum + x * v - u * y; }, 0) / 2;
 
 function heightOf(b) {
   if (b.kind === 'roof') return 3.2;
   if (b.kind === 'place_of_worship') return 7;
-  if (/المكتبة|كلية|قاعة/.test(b.ar)) return 11;
-  return 8;
+  if (/مبنى H-/.test(b.ar)) return 6.5;
+  if (Math.abs(areaOf(b.pts)) > 900) return 7;
+  return HALL.test(b.ar) ? 5.5 : 4.4;
+}
+
+// Covered walkways: white square pillars, a flat roof and a ribbed edge along the long sides.
+function walkways(scene, buildings, fascia) {
+  const pillars = [], units = [], slab = new THREE.MeshLambertMaterial({ color: '#e6dcc2', side: THREE.DoubleSide });
+  const depth = 1.7;
+  for (const b of buildings) {
+    const height = heightOf(b) - .5, turn = areaOf(b.pts) > 0 ? 1 : -1;
+    b.pts.forEach(([ax, ay], i) => {
+      const [bx, by] = b.pts[(i + 1) % b.pts.length], length = Math.hypot(bx - ax, by - ay);
+      if (length < 11) return;
+      const ux = (bx - ax) / length, uy = (by - ay) / length, nx = uy * turn, ny = -ux * turn;
+      const outer = [[ax + nx * depth, ay + ny * depth], [bx + nx * depth, by + ny * depth]];
+      scene.add(flat([[ax, ay], [bx, by], outer[1], outer[0]], height, slab, 0));
+      const edge = walls([outer[0], outer[1], outer[1]], .75, fascia, height - .25);
+      scene.add(edge);
+      for (let d = .3; d < length; d += 4) pillars.push([ax + ux * d + nx * (depth - .2), ay + uy * d + ny * (depth - .2), height]);
+      for (let d = 2.3; d < length - 1; d += 8) units.push([ax + ux * d + nx * .25, ay + uy * d + ny * .25, Math.atan2(nx, ny)]);
+    });
+  }
+  const dummy = new THREE.Object3D();
+  const column = new THREE.InstancedMesh(new THREE.BoxGeometry(.32, 1, .32), new THREE.MeshLambertMaterial({ color: '#f6f3ea' }), pillars.length);
+  pillars.forEach(([x, y, height], i) => { dummy.position.set(x, height / 2, y); dummy.scale.set(1, height, 1); dummy.updateMatrix(); column.setMatrixAt(i, dummy.matrix); });
+  const cooler = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .8, .4), new THREE.MeshLambertMaterial({ color: '#d5d8d6' }), units.length);
+  units.forEach(([x, y, angle], i) => { dummy.position.set(x, .5, y); dummy.scale.set(1, 1, 1); dummy.rotation.set(0, angle, 0); dummy.updateMatrix(); cooler.setMatrixAt(i, dummy.matrix); });
+  column.castShadow = cooler.castShadow = true;
+  scene.add(column, cooler);
+}
+
+// The entrance arch: cream stone with rounded merlons and the name in green.
+function gate(scene, [x, y]) {
+  const stone = new THREE.MeshLambertMaterial({ color: '#e9dbb4' });
+  const group = new THREE.Group();
+  const add = (geometry, material, px, py, pz = 0) => { const mesh = new THREE.Mesh(geometry, material); mesh.position.set(px, py, pz); mesh.castShadow = true; group.add(mesh); return mesh; };
+  for (const side of [-1, 1]) add(new THREE.BoxGeometry(1.6, 6.2, 1.6), stone, side * 7.2, 3.1);
+  const shape = new THREE.Shape();
+  shape.moveTo(-8, 5.2); shape.quadraticCurveTo(0, 7.4, 8, 5.2); shape.lineTo(8, 9); shape.lineTo(-8, 9); shape.closePath();
+  add(new THREE.ExtrudeGeometry(shape, { depth: 1.4, bevelEnabled: false }), stone, 0, 0, -.7);
+  for (let i = -15; i <= 15; i += 2) add(new THREE.CylinderGeometry(.33, .33, 1.3, 10), stone, i / 2, 9.4).scale.y = .8;
+  const name = canvasTexture(1024, 160, (ctx, w, h) => {
+    ctx.fillStyle = '#e9dbb4'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#146b45'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.font = '800 112px Tajawal, serif'; ctx.fillText('جامعة نزوى', w / 2, h / 2 + 6);
+  });
+  name.wrapS = name.wrapT = THREE.ClampToEdgeWrapping;
+  for (const face of [-1, 1]) add(new THREE.PlaneGeometry(11, 1.72), new THREE.MeshLambertMaterial({ map: name }), 0, 7.85, face * .73).rotation.y = face < 0 ? Math.PI : 0;
+  group.position.set(x, 0, y);
+  scene.add(group);
+}
+
+// Leafy shade trees line the campus roads.
+function roadTrees(scene, map, grid, rand) {
+  const spots = [];
+  for (const p of map.paths.filter(p => p.road)) {
+    for (let i = 1; i < p.pts.length; i++) {
+      const [ax, ay] = p.pts[i - 1], [bx, by] = p.pts[i], length = Math.hypot(bx - ax, by - ay);
+      for (let d = 3; d < length; d += 8) {
+        for (const side of [-5.2, 5.2]) {
+          const x = ax + ((bx - ax) * d - (by - ay) * side) / length, y = ay + ((by - ay) * d + (bx - ax) * side) / length;
+          if (Math.hypot(x, y) > 280 || isBlocked(grid, x, y)) continue;
+          if (map.buildings.some(b => distanceToPolygon(x, y, b.pts) < 3.5)) continue;
+          if (map.paths.some(q => q.road && q.pts.some((v, j) => j && distanceToPolygon(x, y, [q.pts[j - 1], v]) < 4.5))) continue;
+          spots.push([x, y, .75 + rand() * .45]);
+        }
+      }
+    }
+  }
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.14, .22, 2.4, 6), new THREE.MeshLambertMaterial({ color: '#7a5b3c' }), spots.length);
+  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), new THREE.MeshLambertMaterial({ color: '#5b8a3c', flatShading: true }), spots.length);
+  const dummy = new THREE.Object3D();
+  spots.forEach(([x, y, scale], i) => {
+    dummy.scale.setScalar(scale);
+    dummy.position.set(x, 1.2 * scale, y); dummy.updateMatrix(); trunk.setMatrixAt(i, dummy.matrix);
+    dummy.position.y = 3.3 * scale; dummy.rotation.y = i; dummy.updateMatrix(); crown.setMatrixAt(i, dummy.matrix);
+  });
+  trunk.castShadow = crown.castShadow = true;
+  scene.add(trunk, crown);
 }
 
 function flat(pts, height, material, lift) {
@@ -56,7 +158,7 @@ function flat(pts, height, material, lift) {
   return mesh;
 }
 
-function walls(pts, height, material, base = 0) {
+function walls(pts, height, material, base = 0, storey = height) {
   const position = [], uv = [], index = [];
   let along = 0;
   for (let i = 0; i < pts.length; i++) {
@@ -65,7 +167,7 @@ function walls(pts, height, material, base = 0) {
     if (length < .1) continue;
     const n = position.length / 3;
     position.push(ax, base, ay, bx, base, by, bx, base + height, by, ax, base + height, ay);
-    uv.push(along / 4, 0, (along + length) / 4, 0, (along + length) / 4, height / 4, along / 4, height / 4);
+    uv.push(along / 4, 0, (along + length) / 4, 0, (along + length) / 4, height / storey, along / 4, height / storey);
     index.push(n, n + 1, n + 2, n, n + 2, n + 3);
     along += length;
   }
@@ -162,24 +264,28 @@ export function buildCampus(scene, map, grid) {
   for (const p of map.paths) scene.add(ribbon(p.pts, p.road ? 7 : 3, p.road ? .05 : .08, p.road ? asphalt : paving));
   map.areas.forEach((a, i) => scene.add(flat(a.pts, 0, a.kind === 'parking' || a.kind === 'bus_station' ? parking : grass, .02 + i * .001)));
 
-  const styles = [['#efe4cc', '#a9784f'], ['#e6cfa6', '#8d5f3c'], ['#f4efe2', '#2f7d5b']].map(([wall, trim]) => ({
-    wall: new THREE.MeshLambertMaterial({ map: facade(wall, trim, rand), side: THREE.DoubleSide }),
-    trim: lambert(trim), roof: lambert('#b9ab90'),
-  }));
-  map.buildings.forEach((b, i) => {
-    const style = styles[/المكتبة|كلية/.test(b.ar) ? 2 : i % 2], height = heightOf(b);
+  const classroom = new THREE.MeshLambertMaterial({ map: classroomFacade(rand), side: THREE.DoubleSide });
+  const hall = new THREE.MeshLambertMaterial({ map: hallFacade(rand), side: THREE.DoubleSide });
+  const fascia = new THREE.MeshLambertMaterial({ map: ribs(), side: THREE.DoubleSide });
+  const styles = { classroom: { wall: classroom, trim: lambert('#c9b58a'), roof: lambert('#cfc4aa') }, hall: { wall: hall, trim: lambert('#1f6b4a'), roof: lambert('#d8d4c8') } };
+  map.buildings.forEach(b => {
+    const style = HALL.test(b.ar) ? styles.hall : styles.classroom, height = heightOf(b);
     if (b.kind === 'roof') {
       scene.add(flat(b.pts, height, lambert('#d9d4c6'), 0));
       for (const [x, y] of b.pts) { const post = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, height, 6), style.trim); post.position.set(x, height / 2, y); scene.add(post); }
       return;
     }
-    scene.add(walls(b.pts, height, style.wall), flat(b.pts, height, style.roof, 0), walls(b.pts, .7, style.trim, height));
+    scene.add(walls(b.pts, height, style.wall, 0, height > 5.8 ? height / 2 : height), flat(b.pts, height, style.roof, 0), walls(b.pts, .5, style.trim, height));
     if (b.kind === 'place_of_worship') {
       const [x, y] = centroid(b.pts);
       const dome = new THREE.Mesh(new THREE.SphereGeometry(3.5, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), lambert('#c9a227'));
       dome.position.set(x, height, y); dome.castShadow = true; scene.add(dome);
     }
   });
+
+  walkways(scene, map.buildings.filter(b => b.kind !== 'roof' && b.kind !== 'place_of_worship' && b.kind !== 'toilets' && !HALL.test(b.ar)), fascia);
+  gate(scene, GATE);
+  roadTrees(scene, map, grid, rand);
 
   const seen = new Set(), labels = [];
   for (const item of [...map.buildings, ...map.areas]) {

@@ -1,4 +1,4 @@
-import { THREE, buildCampus, ribbon, student } from './campus-scene.js';
+import { THREE, GATE, buildCampus, ribbon, student } from './campus-scene.js';
 import { bounds, buildGrid, centroid, distanceToPolygon, findPath, isBlocked, places } from './campus-map-core.js';
 
 const $ = id => document.getElementById(id);
@@ -16,7 +16,7 @@ const clearance = (x, y) => map.buildings.reduce((best, b) => (b.kind === 'roof'
 
 function updateRoute() {
   routeAge = 0;
-  route = target ? findPath(grid, [player.x, player.y], centroid(target.pts), arrivedAt(target)) : [];
+  route = target ? findPath(grid, [player.x, player.y], centroid(target.pts), (x, y) => distanceToPolygon(x, y, target.pts) <= ARRIVE - 2) : [];
   if (routeMesh) { scene.remove(routeMesh); routeMesh.geometry.dispose(); routeMesh = null; }
   if (route.length > 1) {
     routeMesh = ribbon([[player.x, player.y], ...route.slice(1)], .5, .14, new THREE.MeshBasicMaterial({ color: '#ff7a1a', side: THREE.DoubleSide }));
@@ -72,7 +72,7 @@ function place() {
   const reach = 8.5 * Math.cos(pitch), height = 1.6 + 8.5 * Math.sin(pitch);
   // How far back the camera can sit at an angle before a wall comes between.
   const room = a => {
-    for (let d = 1; d <= reach; d += .5) if (clearance(player.x - Math.sin(a) * d, player.y - Math.cos(a) * d) < .4) return Math.max(1.2, d - .7);
+    for (let d = 1; d <= reach; d += .5) if (clearance(player.x - Math.sin(a) * d, player.y - Math.cos(a) * d) < 2.1) return Math.max(1.2, d - .7);
     return reach;
   };
   // Swing to the side when a wall is right behind the student.
@@ -214,12 +214,10 @@ async function start() {
   avatar = student(false);
   scene.add(avatar);
 
-  // Start beside the bus parking, where most students arrive, facing the campus.
-  const gate = list.find(p => p.en === 'Bus Parking') || list[0];
-  [player.x, player.y] = findPath(grid, centroid(gate.pts), centroid(gate.pts), () => true)[0];
-  const library = list.find(p => p.en === 'Library');
-  if (library) { const [x, y] = centroid(library.pts); heading = Math.atan2(x - player.x, y - player.y); }
-  camera.position.set(player.x - Math.sin(heading) * 8, 4, player.y - Math.cos(heading) * 8);
+  // Start just outside the entrance gate, facing into the campus.
+  [player.x, player.y] = [GATE[0], GATE[1] - 24];
+  heading = 0;
+  camera.position.set(player.x, 4, player.y - 8);
 
   $('campusPlace').append(...list.map((p, i) => new Option(english() ? p.en : p.ar, String(i))));
   controls();

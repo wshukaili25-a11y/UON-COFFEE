@@ -51,6 +51,27 @@ export function isBlocked(grid, x, y) {
   return c < 0 || r < 0 || c >= grid.cols || r >= grid.rows || grid.blocked[r * grid.cols + c] === 1;
 }
 
+// Drops the zigzag: skips ahead to the furthest point with an open straight line.
+function straighten(grid, path) {
+  const open = ([ax, ay], [bx, by]) => {
+    const steps = Math.ceil(Math.hypot(bx - ax, by - ay));
+    for (let i = 0; i <= steps; i++) {
+      const x = ax + ((bx - ax) * i) / steps, y = ay + ((by - ay) * i) / steps;
+      const cell = Math.floor((y - grid.minY) / grid.cell) * grid.cols + Math.floor((x - grid.minX) / grid.cell);
+      if (grid.blocked[cell] || grid.near[cell]) return false;
+    }
+    return true;
+  };
+  const result = path.slice(0, 1);
+  for (let i = 0; i < path.length - 1;) {
+    let next = path.length - 1;
+    while (next > i + 1 && !open(path[i], path[next])) next--;
+    result.push(path[next]);
+    i = next;
+  }
+  return result;
+}
+
 // A* from a point to the first free cell that satisfies `arrived`; `aim` only steers the search.
 export function findPath(grid, from, aim, arrived) {
   const { cols, rows, cell, minX, minY, blocked, near } = grid;
@@ -85,7 +106,7 @@ export function findPath(grid, from, aim, arrived) {
     if (!blocked[i] && arrived(x, y)) {
       const path = [];
       for (let n = i; n !== -1; n = prev[n]) path.push(centre(n));
-      return path.reverse();
+      return straighten(grid, path.reverse());
     }
     const c = i % cols, r = Math.floor(i / cols);
     for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
