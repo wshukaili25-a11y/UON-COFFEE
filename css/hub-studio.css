@@ -1,8 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap');
 /* UON Hub Studio — experimental site-wide design system. */
 html[data-hub-studio]{
- --studio-bg:#f6f8f3;--studio-panel:#fff;--studio-wash:#edf2e8;--studio-ink:#173f31;--studio-muted:#52685b;--studio-line:#d6e0d3;--studio-accent:#246348;--studio-soft:#447b50;--studio-shadow:0 14px 40px #173f3109;
+ --studio-bg:#f5f5f2;--studio-panel:#fff;--studio-wash:#e7f1ec;--studio-ink:#17191a;--studio-muted:#5c6166;--studio-line:#e5e5e0;--studio-accent:#0b6b43;--studio-soft:#0b6b43;--studio-shadow:none;
 }
-html[data-hub-studio][data-theme="dark"]{--studio-bg:#0c1913;--studio-panel:#13261c;--studio-wash:#1b3023;--studio-ink:#edf5e9;--studio-muted:#b0c1b2;--studio-line:#304636;--studio-accent:#a4d39b;--studio-soft:#aed4a0;--studio-shadow:0 14px 40px #0002}
+html[data-hub-studio][data-theme="dark"]{--studio-bg:#0f1112;--studio-panel:#1a1d1f;--studio-wash:#1b2e24;--studio-ink:#f1f2f2;--studio-muted:#a2a8ad;--studio-line:#2a2e31;--studio-accent:#8bd9ae;--studio-soft:#8bd9ae;--studio-shadow:none}
 html[data-hub-studio] body,html[data-hub-studio]{
  --bg:var(--studio-bg); --surface:var(--studio-panel); --surface2:var(--studio-wash); --surface-2:var(--studio-wash); --surface-3:var(--studio-wash); --card:var(--studio-panel); --card2:var(--studio-wash); --card-2:var(--studio-wash); --panel:var(--studio-panel); --text:var(--studio-ink); --muted:var(--studio-muted); --line:var(--studio-line); --border:var(--studio-line); --primary:var(--studio-accent); --secondary:var(--studio-accent); --green:var(--studio-accent); --green-2:var(--studio-accent); --green-soft:var(--studio-soft); --soft:var(--studio-soft); --mint:var(--studio-soft); --accent:var(--studio-accent); --shadow:var(--studio-shadow);
  --uon-bg:var(--studio-bg); --uon-surface:var(--studio-panel); --uon-surface2:var(--studio-wash); --uon-surface-2:var(--studio-wash); --uon-surface-3:var(--studio-wash); --uon-card:var(--studio-panel); --uon-card2:var(--studio-wash); --uon-card-2:var(--studio-wash); --uon-panel:var(--studio-panel); --uon-text:var(--studio-ink); --uon-muted:var(--studio-muted); --uon-line:var(--studio-line); --uon-border:var(--studio-line); --uon-primary:var(--studio-accent); --uon-secondary:var(--studio-accent); --uon-green:var(--studio-accent); --uon-green-2:var(--studio-accent); --uon-green-soft:var(--studio-soft); --uon-soft:var(--studio-soft); --uon-mint:var(--studio-soft); --uon-accent:var(--studio-accent); --uon-shadow:var(--studio-shadow);
@@ -20,7 +21,7 @@ html[data-hub-studio] body,html[data-hub-studio]{
  --uon-admin-bg:var(--studio-bg); --uon-admin-surface:var(--studio-panel); --uon-admin-surface2:var(--studio-wash); --uon-admin-surface-2:var(--studio-wash); --uon-admin-surface-3:var(--studio-wash); --uon-admin-card:var(--studio-panel); --uon-admin-card2:var(--studio-wash); --uon-admin-card-2:var(--studio-wash); --uon-admin-panel:var(--studio-panel); --uon-admin-text:var(--studio-ink); --uon-admin-muted:var(--studio-muted); --uon-admin-line:var(--studio-line); --uon-admin-border:var(--studio-line); --uon-admin-primary:var(--studio-accent); --uon-admin-secondary:var(--studio-accent); --uon-admin-green:var(--studio-accent); --uon-admin-green-2:var(--studio-accent); --uon-admin-green-soft:var(--studio-soft); --uon-admin-soft:var(--studio-soft); --uon-admin-mint:var(--studio-soft); --uon-admin-accent:var(--studio-accent); --uon-admin-shadow:var(--studio-shadow);
 }
 
-html[data-hub-studio] body{background:var(--studio-bg)!important;color:var(--studio-ink)!important;font-family:Tajawal,system-ui,sans-serif;line-height:1.65}
+html[data-hub-studio] body{background:var(--studio-bg)!important;color:var(--studio-ink)!important;font-family:Almarai,system-ui,sans-serif;line-height:1.65}
 html[data-hub-studio] body :is(.site-header,.v176-nav,.uon-rd-header){background:var(--studio-bg)!important;border-color:var(--studio-line)!important;box-shadow:none!important}
 html[data-hub-studio] body :is(.v176-nav,.uon-rd-nav){min-height:78px;gap:18px}
 html[data-hub-studio] body :is(.v176-brand,.uon-rd-brand){color:var(--studio-ink)!important;letter-spacing:.015em}
@@ -39,7 +40,7 @@ html[data-hub-studio] body :is(input:not([type=checkbox]):not([type=radio]):not(
 html[data-hub-studio] body :is(input,textarea)::placeholder{color:var(--studio-muted);opacity:.85}
 html[data-hub-studio] body :is(label,.field label,.gpa-field label){color:var(--studio-ink)}
 html[data-hub-studio] body :is(.btn,.uon-rd-btn){min-height:44px;border-radius:14px!important;background:var(--studio-panel)!important;color:var(--studio-ink)!important;border-color:var(--studio-line)!important;box-shadow:none!important}
-html[data-hub-studio] body :is(.btn.primary,.uon-rd-btn.primary){background:#194d37!important;color:#fff!important;border-color:#194d37!important}
+html[data-hub-studio] body :is(.btn.primary,.uon-rd-btn.primary){background:#0b6b43!important;color:#fff!important;border-color:#0b6b43!important}
 html[data-hub-studio] body :is(.btn.danger,button.danger){color:#b72c3b!important;background:var(--studio-panel)!important}
 html[data-hub-studio] body :is(.site-footer,[class$="-footer"]){border-color:var(--studio-line)!important;color:var(--studio-muted)!important;background:var(--studio-bg)!important}
 html[data-hub-studio] body :is([class$="-footer-prayer"],[class$="-footer-credit"]){font-size:16px!important}
@@ -48,7 +49,7 @@ html[data-hub-studio] body :is(.notice,.uon-rd-note,.independent-notice){backgro
 html[data-hub-studio] body :is(.toast,.feature-state-banner){background:var(--studio-panel);color:var(--studio-ink);border-color:var(--studio-line)}
 html[data-hub-studio] body :is(.empty,.list-row,th,td){border-color:var(--studio-line)}
 html[data-hub-studio] body :is(.sidebar,.admin-top,.schedule-actions-menu>div){background:var(--studio-panel)!important;color:var(--studio-ink)!important}
-html[data-hub-studio] body .schedule-redesign-tabs button.active{background:#194d37;color:#fff}
+html[data-hub-studio] body .schedule-redesign-tabs button.active{background:#0b6b43;color:#fff}
 html[data-hub-studio] body :is(.schedule-quick-stats b,.schedule-actions-menu button,.schedule-today-button){color:var(--studio-ink)}
 html[data-hub-studio] body .schedule-ai-button{color:var(--studio-accent)!important}
 html[data-hub-studio] body :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #ae9050!important;outline-offset:4px!important}
@@ -72,7 +73,7 @@ html[data-hub-studio] body :is(.uon-rd-section-head.centered>span,.uon-rd-suppor
 html[data-hub-studio] .hub-orbit{position:relative;display:grid;place-items:center;width:114px;height:114px;margin:0 auto 22px;isolation:isolate;color:var(--studio-accent)}
 .hub-orbit:before,.hub-orbit:after{content:"";position:absolute;inset:4px;border:1px solid var(--studio-line);border-radius:42%;animation:hub-orbit 24s linear infinite}
 .hub-orbit:after{inset:13px;transform:rotate(35deg);animation-direction:reverse;animation-duration:32s}
-.hub-orbit svg{width:48px;height:48px;padding:10px;box-sizing:content-box;border-radius:22px;background:#194d37;color:#d9ebbf;transform:rotate(-8deg);box-shadow:0 12px 24px #194d371a}
+.hub-orbit svg{width:48px;height:48px;padding:10px;box-sizing:content-box;border-radius:22px;background:#0b6b43;color:#d9ebbf;transform:rotate(-8deg);box-shadow:0 12px 24px #194d371a}
 .hub-orbit i{position:absolute;top:5px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--studio-soft)}
 @keyframes hub-orbit{to{transform:rotate(360deg)}}
 @keyframes hub-enter{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -97,7 +98,7 @@ html[data-hub-motion="off"] *,html[data-hub-motion="off"] *:before,html[data-hub
 html[data-hub-studio] body :is(.schedule-modal,.schedule-modal-card){background:var(--studio-panel);color:var(--studio-ink)}
 html[data-hub-studio] body .schedule-days-field legend{color:var(--studio-ink)}
 html[data-hub-studio] body .schedule-day-choice span{background:var(--studio-wash);color:var(--studio-ink);border-color:var(--studio-line)}
-html[data-hub-studio] body .schedule-day-choice input:checked+span{background:#194d37!important;color:#fff!important;border-color:#194d37!important}
+html[data-hub-studio] body .schedule-day-choice input:checked+span{background:#0b6b43!important;color:#fff!important;border-color:#0b6b43!important}
 html[data-hub-studio] body .schedule-modal-close{width:44px;height:44px;background:var(--studio-wash);color:var(--studio-ink)}
 html[data-hub-studio] body .schedule-redesign-tabs{grid-template-columns:repeat(5,minmax(0,1fr));min-width:0}
 html[data-hub-studio] body .schedule-redesign-tabs button{min-width:0;padding:7px 3px;white-space:normal}
@@ -169,3 +170,29 @@ body>header.site-header{display:block;min-height:69px}
 /* hub-studio.js prepends the "back to home" link into <main> after first paint; hold its space. */
 html[data-hub-studio] main:not(.uon-rd-home):not(:has(> .hub-home-link))::before{content:"";display:block;height:64px}
 @media(min-width:701px){html[data-hub-studio] main:not(.uon-rd-home):not(:has(> .hub-home-link))::before{height:66px}}
+
+/* Calm app layer: one typeface, app header and a bottom bar on phones. */
+html[data-hub-studio] body,html[data-hub-studio] body *:not(code):not(pre):not(kbd){font-family:Almarai,system-ui,sans-serif!important}
+html[data-hub-studio] body h1{font-size:clamp(24px,5.5vw,34px)!important;line-height:1.5!important;letter-spacing:0!important}
+html[data-hub-studio] body h2{letter-spacing:0!important}
+html[data-hub-studio] body :is(.uon-rd-logo,.site-header .v176-brand>span){display:none!important}
+html[data-hub-studio] body :is(.uon-rd-brand,.site-header .v176-brand){display:flex;align-items:center;gap:8px}
+html[data-hub-studio] body :is(.uon-rd-brand,.site-header .v176-brand)::before{content:"";width:40px;height:40px;flex:none;border-radius:13px;background:url('/assets/uonhub-logo-original-20260904.jpeg') center/cover}
+.hub-tabs,.hub-sheet{display:none}
+@media(max-width:959px){
+ html[data-hub-studio] body.has-hub-tabs{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+ html[data-hub-studio] .has-hub-tabs .hub-home-link{display:none}
+ html[data-hub-studio] body.has-hub-tabs main:not(.uon-rd-home):not(:has(> .hub-home-link))::before{display:none}
+ html[data-hub-studio] body .hub-tabs{position:fixed;inset-inline:0;bottom:0;z-index:900;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--studio-panel);border-top:1px solid var(--studio-line)}
+ html[data-hub-studio] body .hub-tabs :is(a,button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;margin:0;padding:0;border:0;background:transparent;color:var(--studio-muted);font-size:12px;text-decoration:none;cursor:pointer}
+ html[data-hub-studio] body .hub-tabs .active{color:var(--studio-accent);font-weight:700}
+ .hub-tabs svg,.hub-sheet svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ html[data-hub-studio] body .hub-sheet.open{display:block;position:fixed;inset-inline:10px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:901;max-height:calc(100vh - 120px);overflow:auto;background:var(--studio-panel);border:1px solid var(--studio-line);border-radius:20px;box-shadow:0 16px 40px #0004}
+ html[data-hub-studio] body .hub-sheet a{display:flex;align-items:center;min-height:46px;padding:0 18px;border-top:1px solid var(--studio-line);color:var(--studio-ink);text-decoration:none}
+ html[data-hub-studio] body.has-hub-tabs .uon-quick-tools{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+ html[data-hub-studio] body.has-hub-tabs .content-report-fab{bottom:calc(148px + env(safe-area-inset-bottom))!important}
+ html[data-hub-studio] body.has-hub-tabs .toast{bottom:96px!important}
+}
+/* Long result titles must not widen the phone layout. */
+@media(max-width:700px){html[data-hub-studio] .search-grid{grid-template-columns:minmax(0,1fr)!important}html[data-hub-studio] .search-card{min-width:0}}
+html[data-hub-studio][data-theme="dark"] body :is(.btn.danger,button.danger){color:#ffa3ad!important}
