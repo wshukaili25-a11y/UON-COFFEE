@@ -136,6 +136,9 @@ export function staffCard(row) {
   return {id:row.id,name:publicField(row.full_name),title:publicField(row.job_title),department:publicField(row.department),college:publicField(row.college),email:publicField(row.email),phone:publicField(row.phone),extension:publicField(row.extension),office:publicField(row.office_location),url:publicField(row.source_url)};
 }
 
+// Words that match titles by accident ("أول فصل" is not "معلم مجال أول", and
+// "الرئيسية" is not "رئيس الجامعة"). They still count inside the body.
+const weakTitleTerms=new Set(normalize('اول ثاني ثالث فصل رئيسي رئيسية first second third main semester').split(/\s+/).map(word=>word.replace(/^ال(?=.{3})/,'')));
 export function relevantContext(question, rows) {
   // Scores from buildings, OCR schedules and knowledge search use different
   // scales. Check relevance before applying any result limit or score cutoff.
@@ -165,10 +168,10 @@ export function relevantContext(question, rows) {
     if(/eduwave|بيانات شعب/.test(normalize(row.type)) && !tokens.some(token=>title.includes(token) && token.length>=4))return null;
     const titleTerms=searchTokens(title),bodyTerms=searchTokens(body);
     const match=(term,list)=>list.some(word=>word===term || (term.length>=4 && (word.startsWith(term)||term.startsWith(word))));
-    const titleHits=tokens.filter(term=>match(term,titleTerms)).length;
+    const titleHits=tokens.filter(term=>!weakTitleTerms.has(term)&&match(term,titleTerms)).length;
     const bodyHits=tokens.filter(term=>match(term,bodyTerms)).length;
     if(!topic&&!calendarSource&&!datedEvent&&!titleHits&&bodyHits<Math.min(2,tokens.length))return null;
-    return {...row,relevance:(topic?30:0)+(datedEvent?30:calendarSource?12:0)+titleHits*6+bodyHits+(row.official?2:0)};
+    return {...row,titleMatch:Boolean(topic||datedEvent||calendarSource||titleHits),relevance:(topic?30:0)+(datedEvent?30:calendarSource?12:0)+titleHits*6+bodyHits+(row.official?2:0)};
   }).filter(Boolean).sort((a,b)=>b.relevance-a.relevance);
 }
 
@@ -182,6 +185,13 @@ export function serviceTopic(value){
   if(/انجز|انجاز|anj[ai]z|anjaz|an\s*jiz/.test(q))return 'anjiz';
   if(/مسالك|learning pathways/.test(q))return 'masalik';
   return '';
+}
+
+// The model may read loosely related pages, but a card is a recommendation: when
+// something matched by title, do not show pages that only mention the words.
+export function cardSources(context, limit=4){
+  const linked=context.filter(x=>x.url),named=linked.filter(x=>x.titleMatch!==false);
+  return (named.length?named:linked).slice(0,limit);
 }
 
 // Source cards carry verified destinations; the plain-text answer must not
