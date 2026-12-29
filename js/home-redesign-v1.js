@@ -15,21 +15,25 @@ const en=lang==='en';
 const t=(ar,enText)=>en?enText:ar;
 const FOOTER_KEYS=['footer_top_text','footer_credit_prefix','footer_credit_label','footer_credit_url','footer_rights'];
 
-const services=[
- {feature:'courses',url:'courses.html',icon:'▤',title:t('صفحة مادتك','Your Course Hub'),desc:t('ملخصات واختبارات ومجموعات المقرر، في صفحة واحدة.','Summaries, exams, and groups together for each course.')},
- {feature:'summaries',url:'summaries.html',icon:'📚',title:t('الملخصات والاختبارات','Summaries & Exams'),desc:t('ملفات المواد والاختبارات مرتبة وسريعة الوصول.','Course files and exams, organized and easy to reach.')},
- {feature:'groups',url:'groups.html',icon:'<img src="/assets/whatsapp-outline-white.svg" alt="" width="29" height="29">',title:t('مجموعات المواد','Course Groups'),desc:t('ادخل مجموعة مادتك بدون بحث طويل، وشارك مجموعتك لزملائك.','Join your course group quickly, and share your group with classmates.')},
- {feature:'assistant',url:'assistant.html',icon:'🤖',title:'UON AI',desc:t('اسأل عن الجامعة والمقررات والخدمات.','Ask about university, courses, and services.')},
- {feature:'schedule',url:'schedule.html',icon:'🗓️',title:t('الجدول الدراسي','Study Schedule'),desc:t('رتب أسبوعك وشوف محاضراتك بوضوح.','Plan your week and see classes clearly.')},
- {feature:'university-guide',url:'university-guide.html',icon:'🎓',title:t('دليل الجامعة','University Guide'),desc:t('الكليات والتخصصات والمعلومات المهمة.','Colleges, majors, and essential information.')},
- {feature:'gpa',url:'gpa.html',icon:'🧮',title:t('حاسبة المعدل التراكمي','GPA Calculator'),desc:t('احسب معدلك الحالي وخطط للفصل القادم بسهولة.','Calculate your GPA and plan the next semester.')},
- {feature:'tools',url:'tools.html',icon:'✦',title:t('كل الأدوات','All Tools'),desc:t('كل الخدمات الإضافية في مكان واحد.','All extra services in one place.')}
+const PATHS={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',next:'<path d="M15 6l-6 6 6 6"/>',home:'<path d="m4 11 8-7 8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',file:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.500 6 6M16 5a3.5 3.5 0 0 1 0 7M18 15c2 .8 3 2.6 3 5"/>',spark:'<path d="M12 3c.8 4.5 2.5 6.5 7 7.5-4.5 1-6.2 3-7 7.5-.8-4.5-2.5-6.5-7-7.5 4.5-1 6.2-3 7-7.5z"/>',book:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/>',star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>',cap:'<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c3.5 2.7 8.500 2.7 12 0v-4.5"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500 19 19M19 5l-1.5 1.5M6.500 17.500 5 19"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.2 1 2.100h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',link:'<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/>',chat:'<path d="M5 5h14v11H9l-4 4z"/>'};
+const icon=name=>`<svg class="calm-svg" aria-hidden="true" viewBox="0 0 24 24">${PATHS[name]||''}</svg>`;
+const tools=[
+ {feature:'summaries',url:'summaries.html',icon:'file',title:t('الملخصات','Summaries'),desc:t('واختبارات سابقة','And past exams')},
+ {feature:'gpa',url:'gpa.html',icon:'calc',title:t('المعدل','GPA'),desc:t('الحالي والمستهدف','Current and target')},
+ {feature:'groups',url:'groups.html',icon:'users',title:t('المجموعات','Groups'),desc:t('قروبات موادك','Your course groups')},
+ {feature:'assistant',url:'assistant.html',icon:'spark',title:t('المساعد','Assistant'),desc:t('اسأل عن الجامعة','Ask about university')}
+];
+const university=[
+ {feature:'courses',url:'courses.html',icon:'book',title:t('المقررات','Courses'),desc:t('ابحث بالرمز أو الاسم','Search by code or name')},
+ {feature:'ratings',url:'ratings.html',icon:'star',title:t('التقييمات ودليل المدرسين','Ratings & instructors'),desc:t('المكتب والبريد والتجارب','Office, email, and reviews')},
+ {feature:'university-guide',url:'university-guide.html',icon:'cap',title:t('دليل الجامعة','University Guide'),desc:t('الكليات والتخصصات','Colleges and majors')},
+ {feature:'calendar',url:'academic-calendar.html',icon:'cal',title:t('التقويم الأكاديمي','Academic Calendar'),desc:t('المواعيد المهمة','Important dates')}
 ];
 const more=[
- {feature:'ratings',url:'ratings.html',icon:'⭐',title:t('التقييمات','Ratings')},
- {feature:'projects',url:'projects.html',icon:'💡',title:t('مشاريع الطلاب','Student Projects')},
- {feature:'useful-sites',url:'useful-sites.html',icon:'🔗',title:t('روابط مهمة','Useful Links')},
- {feature:'confessions',url:'confessions.html',icon:'👀',title:t('الاعترافات','Confessions')}
+ {feature:'tools',url:'tools.html',icon:'grid',title:t('كل الأدوات','All Tools'),desc:t('كل خدمات UON Hub','Every UON Hub service')},
+ {feature:'projects',url:'projects.html',icon:'bulb',title:t('مشاريع الطلاب','Student Projects'),desc:t('أعمال زملائك','Work by students')},
+ {feature:'useful-sites',url:'useful-sites.html',icon:'link',title:t('روابط مهمة','Useful Links'),desc:t('مواقع تحتاجها','Sites you need')},
+ {feature:'confessions',url:'confessions.html',icon:'chat',title:t('الاعترافات','Confessions'),desc:t('مساحة الطلاب','The student space')}
 ];
 const supportFallback=[
  {name:'مركز أنجز',description:'دعم مخصص لطلاب السنة التأسيسية في الإنجليزية والرياضيات والحاسب ومهارات الدراسة.',booking_url:'https://portal.unizwa.edu.om/twc/',icon:'🚀',audience:'لطلاب السنة التأسيسية'},
@@ -44,13 +48,13 @@ const footerFallback={
 };
 
 function applyTheme(){
- const theme=localStorage.getItem(THEME_KEY)==='light'?'light':'dark';
+ const theme=localStorage.getItem(THEME_KEY)==='dark'?'dark':'light';
  document.documentElement.dataset.theme=theme;
  document.documentElement.style.colorScheme=theme;
  const button=document.querySelector('#rdTheme');
- if(button){button.textContent=theme==='dark'?'☀':'☾';button.setAttribute('aria-label',theme==='dark'?t('الوضع الفاتح','Light mode'):t('الوضع الداكن','Dark mode'))}
+ if(button){button.innerHTML=icon(theme==='dark'?'sun':'moon');button.setAttribute('aria-label',theme==='dark'?t('الوضع الفاتح','Light mode'):t('الوضع الداكن','Dark mode'))}
 }
-function toggleTheme(){localStorage.setItem(THEME_KEY,document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()}
+function toggleTheme(){const next=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.setItem(THEME_KEY,next);localStorage.setItem('uonhub_theme',next);applyTheme()}
 function dayCount(value){
  const days=Math.max(0,Math.trunc(Number(value)||0));
  if(en)return `${days} ${days===1?'day':'days'}`;
@@ -63,19 +67,18 @@ function academicData(){
  const academic=currentAcademicPulse();
  if(!academic)return{icon:'📅',text:t('ما فيه موعد أكاديمي قريب حاليًا.','No upcoming academic date right now.')};
  const text=academic.state==='active'?`${academic.title} • ${t('جاري الآن','Happening now')}`:academic.daysUntilStart===0?`${academic.title} • ${t('اليوم','Today')}`:`${academic.title} • ${t('بعد','in')} ${dayCount(academic.daysUntilStart)}`;
- return{icon:academic.icon||'📅',text};
+ return{text};
 }
-function card(x){return`<a class="uon-rd-card uon-rd-card-${x.feature}${x.feature==='gpa'?' uon-rd-card-featured':''}" href="${x.url}" data-feature="${x.feature}"><span class="uon-rd-card-icon">${x.icon}</span><div><strong>${esc(x.title)}</strong><small>${esc(x.desc)}</small></div><span class="uon-rd-card-arrow">←</span></a>`}
-function mini(x){return`<a class="uon-rd-mini" href="${x.url}" data-feature="${x.feature}"><span>${x.icon}</span><strong>${esc(x.title)}</strong></a>`}
+function tile(x){return`<a class="calm-tile" href="${x.url}" data-feature="${x.feature}"><span class="calm-chip">${icon(x.icon)}</span><span><strong>${esc(x.title)}</strong><small>${esc(x.desc)}</small></span></a>`}
+function row(x){return`<a class="calm-row" href="${x.url}" data-feature="${x.feature}"><span class="calm-chip">${icon(x.icon)}</span><span class="calm-row-text"><strong>${esc(x.title)}</strong><small>${esc(x.desc)}</small></span><span class="calm-next">${icon('next')}</span></a>`}
 function supportCard(center){
  const booking=safeHref(center.booking_url,'support-centers.html');
  const isAnjiz=String(center.name||'').includes('أنجز');
- const icon=center.icon||(isAnjiz?'🚀':'🎓');
  const isMasalik=/مسالك|learning pathways/i.test(String(center.name||''));
  const audience=en?(isAnjiz?'Foundation students':isMasalik?'Major students':center.audience||'Students'):(center.audience||(isAnjiz?'لطلاب السنة التأسيسية':'لطلاب التخصص'));
  const name=en?(isAnjiz?'Anjiz Center':isMasalik?'Learning Pathways Enhancement Center':center.name):center.name;
  const description=en?(isAnjiz?'Support for foundation-year students in English, mathematics, computing, and study skills.':isMasalik?'Academic support sessions and small workshops for major students in foundational courses.':center.description):center.description;
- return`<article class="uon-rd-support-card ${isAnjiz?'anjiz':'masalik'}"><div class="uon-rd-support-top"><span class="uon-rd-support-label">${esc(audience)}</span><span class="uon-rd-support-icon">${icon}</span></div><h3>${esc(name)}</h3><p>${esc(description||t('دعم أكاديمي متاح لطلبة جامعة نزوى.','Academic support for University of Nizwa students.'))}</p><div class="uon-rd-support-actions"><a class="uon-rd-btn primary" href="${esc(booking)}" target="_blank" rel="noopener noreferrer">${t('احجز موعدك','Book a session')}</a></div></article>`;
+ return`<article class="uon-rd-support-card ${isAnjiz?'anjiz':'masalik'}"><div class="uon-rd-support-top"><span class="uon-rd-support-label">${esc(audience)}</span></div><h3>${esc(name)}</h3><p>${esc(description||t('دعم أكاديمي متاح لطلبة جامعة نزوى.','Academic support for University of Nizwa students.'))}</p><div class="uon-rd-support-actions"><a class="uon-rd-btn primary" href="${esc(booking)}" target="_blank" rel="noopener noreferrer">${t('احجز موعدك','Book a session')}</a></div></article>`;
 }
 function normalizeFooterValue(value,fallback=''){
  if(typeof value==='string')return value.trim()||fallback;
@@ -108,24 +111,34 @@ async function loadFooterSettings(){
 }
 function header(){
  const node=document.querySelector('.site-header');if(!node)return;
- node.className='uon-rd-header';
- node.innerHTML=`<div class="uon-rd-container uon-rd-nav"><a class="uon-rd-brand" href="index.html"><span class="uon-rd-logo"><img src="/assets/uonhub-logo-original-20260904.jpeg" alt="" width="42" height="42"></span><span><strong>UON Hub</strong><small>${t('مجتمع طلاب جامعة نزوى','University of Nizwa Students')}</small></span></a><nav class="uon-rd-links" aria-label="${t('القائمة الرئيسية','Main navigation')}"><a class="active" href="index.html">${t('الرئيسية','Home')}</a><a href="courses.html" data-feature="courses">${t('المواد','Courses')}</a><a href="summaries.html" data-feature="summaries">${t('الملخصات','Summaries')}</a><a href="groups.html" data-feature="groups">${t('المجموعات','Groups')}</a><a href="university-guide.html" data-feature="university-guide">${t('دليل الجامعة','University Guide')}</a><a href="tools.html" data-feature="tools">${t('الأدوات','Tools')}</a></nav><div class="uon-rd-actions"><button class="uon-rd-icon" id="rdTheme" type="button"></button><button class="uon-rd-icon" id="rdLang" type="button">${en?'ع':'EN'}</button><button class="uon-rd-icon uon-rd-menu-btn" id="rdMenu" type="button" aria-expanded="false" aria-controls="rdMobile" aria-label="${t('القائمة','Menu')}">☰</button></div></div><nav class="uon-rd-mobile-panel" id="rdMobile"><a href="courses.html" data-feature="courses">${t('صفحة مادتك','Your Course Hub')}</a><a href="summaries.html" data-feature="summaries">${t('الملخصات والاختبارات','Summaries & Exams')}</a><a href="groups.html" data-feature="groups">${t('المجموعات','Groups')}</a><a href="assistant.html" data-feature="assistant">UON AI</a><a href="schedule.html" data-feature="schedule">${t('الجدول الدراسي','Study Schedule')}</a><a href="gpa.html" data-feature="gpa">${t('حاسبة المعدل','GPA Calculator')}</a><a href="university-guide.html" data-feature="university-guide">${t('دليل الجامعة','University Guide')}</a><a href="tools.html" data-feature="tools">${t('كل الأدوات','All Tools')}</a></nav>`;
+ const link=(url,feature,label,cls='')=>`<a class="${cls}" href="${url}"${feature?` data-feature="${feature}"`:''}>${label}</a>`;
+ node.className='calm-header';
+ node.innerHTML=`<a class="calm-skip" href="#calmMain">${t('انتقل إلى المحتوى','Skip to content')}</a><div class="calm-header-in"><a class="calm-brand" href="index.html"><img src="/assets/uonhub-logo-original-20260904.jpeg" alt="" width="44" height="44"><strong>UON Hub</strong></a><nav class="calm-links" aria-label="${t('القائمة الرئيسية','Main navigation')}">${link('index.html','',t('الرئيسية','Home'),'active')}${link('schedule.html','schedule',t('جدولي','Schedule'))}${link('courses.html','courses',t('المقررات','Courses'))}${link('assistant.html','assistant',t('المساعد','Assistant'))}${link('tools.html','tools',t('الأدوات','Tools'))}</nav><div class="calm-actions"><button class="calm-icon" id="rdTheme" type="button"></button><button class="calm-icon" id="rdLang" type="button" aria-label="${t('English','العربية')}">${en?'ع':'EN'}</button></div></div>`;
+ const sheet=[['courses.html','courses',t('المقررات','Courses')],['summaries.html','summaries',t('الملخصات والاختبارات','Summaries & Exams')],['groups.html','groups',t('المجموعات','Groups')],['gpa.html','gpa',t('حاسبة المعدل','GPA Calculator')],['ratings.html','ratings',t('التقييمات','Ratings')],['university-guide.html','university-guide',t('دليل الجامعة','University Guide')],['tools.html','tools',t('كل الأدوات','All Tools')]];
+ const tab=(url,feature,name,label,cls='')=>`<a class="${cls}" href="${url}"${feature?` data-feature="${feature}"`:''}>${icon(name)}<span>${label}</span></a>`;
+ document.body.insertAdjacentHTML('beforeend',`<nav class="calm-sheet" id="rdMobile" aria-label="${t('المزيد','More')}">${sheet.map(([url,feature,label])=>link(url,feature,label)).join('')}</nav><nav class="calm-tabs" aria-label="${t('التنقل السريع','Quick navigation')}">${tab('index.html','','home',t('الرئيسية','Home'),'active')}${tab('schedule.html','schedule','cal',t('جدولي','Schedule'))}${tab('assistant.html','assistant','spark',t('المساعد','Assistant'))}<button id="rdMenu" type="button" aria-expanded="false" aria-controls="rdMobile">${icon('more')}<span>${t('المزيد','More')}</span></button></nav>`);
  document.querySelector('#rdTheme')?.addEventListener('click',toggleTheme);
  document.querySelector('#rdLang')?.addEventListener('click',()=>{localStorage.setItem(LANG_KEY,en?'ar':'en');location.reload()});
- const menu=document.querySelector('#rdMobile');document.querySelector('#rdMenu')?.addEventListener('click',()=>{const open=menu?.classList.toggle('open');document.querySelector('#rdMenu')?.setAttribute('aria-expanded',String(Boolean(open)))});
- document.addEventListener('click',e=>{if(menu?.classList.contains('open')&&!e.target.closest('#rdMobile,#rdMenu')){menu.classList.remove('open');document.querySelector('#rdMenu')?.setAttribute('aria-expanded','false')}});
+ const menu=document.querySelector('#rdMobile'),trigger=document.querySelector('#rdMenu');
+ const setMenu=open=>{menu?.classList.toggle('open',open);trigger?.setAttribute('aria-expanded',String(open))};
+ trigger?.addEventListener('click',()=>setMenu(!menu?.classList.contains('open')));
+ document.addEventListener('click',e=>{if(menu?.classList.contains('open')&&!e.target.closest('#rdMobile,#rdMenu'))setMenu(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.contains('open')){setMenu(false);trigger?.focus()}});
  applyTheme();
 }
 function renderPersonalWorkspace(){
  const node=document.querySelector('#rdNextClass');if(!node)return;
  const klass=nextClass();
  const englishDays={'الأحد':'Sunday','الاثنين':'Monday','الثلاثاء':'Tuesday','الأربعاء':'Wednesday','الخميس':'Thursday'};
- node.innerHTML=klass?`<span class="workspace-label">${klass.state==='now'?t('محاضرتك الآن','In class now'):t('محاضرتك القادمة','Your next class')}</span><h2>${esc(klass.course||t('محاضرة','Class'))}</h2><p class="workspace-class-time">${esc(en?(englishDays[klass.day]||klass.day):klass.day)} <span dir="ltr"><bdi>${esc(en?klass.start:formatClassTime(klass.start))}</bdi> – <bdi>${esc(en?klass.end:formatClassTime(klass.end))}</bdi></span></p>${klass.room?`<p>${t('القاعة','Room')} · ${esc(klass.room)}</p>`:''}<a href="schedule.html" class="uon-rd-btn">${t('افتح جدولي','Open my schedule')} ←</a><small>${t('حسب جدولك المحفوظ على هذا الجهاز','From the schedule saved on this device')}</small>`:`<span class="workspace-label">${t('أسبوعك قدامك','Your week, at a glance')}</span><div class="workspace-schedule-mark" aria-hidden="true">▦</div><h2>${t('ابدأ بجدولك','Start with your schedule')}</h2><p>${t('أضف محاضراتك، وتلقّى المحاضرة القادمة هنا كل مرة ترجع.','Add your classes and see what’s next whenever you return.')}</p><a href="schedule.html" class="uon-rd-btn primary">${t('أضف جدولي','Add my schedule')} ←</a>`;
+ const day=klass?(en?(englishDays[klass.day]||klass.day):klass.day):'';
+ node.innerHTML=klass?`<div class="calm-next-head"><span>${klass.state==='now'?t('محاضرتك الآن','In class now'):t('محاضرتك القادمة','Your next class')}</span><span>${esc(day)}</span></div><div class="calm-next-body"><span class="calm-next-time"><bdi>${esc(en?klass.start:formatClassTime(klass.start))}</bdi></span><span class="calm-next-info"><strong>${esc(klass.course||t('محاضرة','Class'))}</strong><small>${t('إلى','Until')} <bdi>${esc(en?klass.end:formatClassTime(klass.end))}</bdi>${klass.room?` · ${t('القاعة','Room')} ${esc(klass.room)}`:''}</small></span></div><a class="calm-next-action" href="schedule.html">${t('افتح جدولي','Open my schedule')}</a>`:`<div class="calm-next-head"><span>${t('جدولك','Your schedule')}</span></div><div class="calm-next-empty"><strong>${t('ابدأ بجدولك','Start with your schedule')}</strong><small>${t('أضف محاضراتك وبتظهر محاضرتك القادمة هنا.','Add your classes and your next one shows up here.')}</small></div><a class="calm-next-action" href="schedule.html">${t('أضف جدولي','Add my schedule')}</a>`;
  const recent=document.querySelector('#rdRecentCourses'),rows=recentCourses();
- try{let tasks=[];try{tasks=readStudentTasks()}catch{}renderExamSeason(document.querySelector('#rdExamSeason'),examSeasonModel({events:ACADEMIC_EVENTS,tasks,recent:rows,en}),en)}catch{}
+ try{let tasks=[];try{tasks=readStudentTasks()}catch{}const season=examSeasonModel({events:ACADEMIC_EVENTS,tasks,recent:rows,en});renderExamSeason(document.querySelector('#rdExamSeason'),season,en);
+  // The exam card already says this; do not repeat it in the date strip.
+  const pill=document.querySelector('.calm-pill'),academic=currentAcademicPulse();pill?.classList.toggle('calm-dup',Boolean(season?.ongoing&&academic?.state==='active'&&/اختبار/.test(academic.title)))}catch{}
  if(!recent)return;
  recent.hidden=!rows.length;
- recent.innerHTML=rows.length?`<div class="workspace-recent-heading"><h2>${t('رجوع سريع لموادك','Back to your courses')}</h2><span>${t('آخر ما تصفّحت على هذا الجهاز','Recently viewed on this device')}</span></div><div class="workspace-recent-list">${rows.map(row=>`<a href="${courseHref(row.code)}"><b dir="ltr">${esc(row.code)}</b><span>${esc(en?(row.name_en||row.name_ar):(row.name_ar||row.name_en))}</span><i aria-hidden="true">←</i></a>`).join('')}</div>`:'';
+ recent.innerHTML=rows.length?`<div class="workspace-recent-heading"><h2>${t('رجوع سريع لموادك','Back to your courses')}</h2><span>${t('آخر ما تصفّحت على هذا الجهاز','Recently viewed on this device')}</span></div><div class="workspace-recent-list">${rows.map(row=>`<a href="${courseHref(row.code)}"><b dir="ltr">${esc(row.code)}</b><span>${esc(en?(row.name_en||row.name_ar):(row.name_ar||row.name_en))}</span><i aria-hidden="true">${icon('next')}</i></a>`).join('')}</div>`:'';
 }
 function bindHomeSearch(){
  const input=document.querySelector('#rdSearchInput'),results=document.querySelector('#rdSearchResults'),status=document.querySelector('#rdSearchStatus');
@@ -139,7 +152,7 @@ function bindHomeSearch(){
     const rows=await rpc('uon_global_search_v44',{p_query:q,p_limit:6,p_language:lang});
     if(current!==sequence)return;
     const items=(Array.isArray(rows)?rows:[]).filter(row=>safeHref(row.url,''));
-    results.innerHTML=items.map(row=>`<a href="${esc(safeHref(row.url,''))}"><strong>${esc(row.title||'')}</strong><small>${esc(row.subtitle||row.result_type||'')}</small></a>`).join('')+`<a class="workspace-search-all" href="search.html?q=${encodeURIComponent(q)}">${t('كل نتائج البحث','All search results')} ←</a>`;
+    results.innerHTML=items.map(row=>`<a href="${esc(safeHref(row.url,''))}"><strong>${esc(row.title||'')}</strong><small>${esc(row.subtitle||row.result_type||'')}</small></a>`).join('')+`<a class="workspace-search-all" href="search.html?q=${encodeURIComponent(q)}">${t('كل نتائج البحث','All search results')}</a>`;
     results.hidden=false;status.textContent=items.length?`${items.length} ${t('اقتراحات بحث','search suggestions')}`:t('اضغط بحث لعرض النتائج','Press Search to view results');
    }catch{if(current===sequence)status.textContent=t('اضغط بحث للمتابعة','Press Search to continue')}
   },260);
@@ -150,21 +163,24 @@ function bindHomeSearch(){
 function mount(){
  const main=document.querySelector('main');if(!main)return;
  const academic=academicData();
- main.outerHTML=`<main class="uon-rd-home uon-rd-v2">
- <section class="uon-rd-hero workspace-hero"><div class="uon-rd-container workspace-hero-grid">
-  <div class="workspace-intro"><span class="uon-rd-kicker">${t('مساحتك الطلابية · جامعة نزوى','Your student space · University of Nizwa')}</span><h1>${t('كل ما يحتاجه طالب جامعة نزوى','Everything a University of Nizwa student needs')}<br><span>${t('في مكان واحد','in one place')}</span></h1><p class="uon-rd-lead">${t('مادتك، ملفاتك وجدولك. كل اللي تحتاجه لبداية أسهل.','Your courses, files, and schedule. Everything for an easier start.')}</p>
-  <div class="workspace-search-wrap"><form class="uon-rd-search" id="rdSearch" role="search"><input id="rdSearchInput" type="search" autocomplete="off" maxlength="180" aria-label="${t('ابحث عن مادة أو خدمة','Search for a course or service')}" aria-describedby="rdSearchStatus" placeholder="${t('اسم المادة، رمزها، أو خدمة…','Course name, code, or service…')}"><button class="uon-rd-btn primary" type="submit">${t('بحث','Search')}</button></form><div id="rdSearchResults" class="workspace-search-results" aria-label="${t('اقتراحات البحث','Search suggestions')}" hidden></div><span id="rdSearchStatus" class="workspace-sr-only" role="status"></span></div>
-  <div class="uon-rd-shortcuts"><a href="courses.html" data-feature="courses">▤ ${t('كل المواد','All courses')}</a><a href="summaries.html" data-feature="summaries">📚 ${t('الملخصات','Summaries')}</a><a href="assistant.html" data-feature="assistant">✦ UON AI</a></div></div>
-  <aside class="workspace-next" id="rdNextClass" data-feature="schedule" aria-label="${t('جدولك الدراسي','Your schedule')}"></aside>
- </div></section>
- <section class="uon-rd-container workspace-recent" id="rdRecentCourses" data-feature="courses" hidden></section>
- <section class="exam-season" id="rdExamSeason" hidden></section>
- <section class="uon-rd-academic-wrap"><div class="uon-rd-container"><a class="uon-rd-academic" href="academic-calendar.html"><span class="uon-rd-academic-icon">${academic.icon}</span><div><small>${t('الموعد الأكاديمي','Academic date')}</small><strong>${esc(academic.text)}</strong></div><span class="uon-rd-academic-open">${t('عرض التقويم','Open calendar')} ←</span></a></div></section>
- <section class="uon-rd-section"><div class="uon-rd-container"><div class="uon-rd-section-head workspace-section-head"><div><span>${t('على طول','Straight to it')}</span><h2>${t('وش تحتاج اليوم؟','What do you need today?')}</h2></div><a href="courses.html" data-feature="courses">${t('استعرض المواد','Browse courses')} ←</a></div><div class="uon-rd-grid">${services.map(card).join('')}</div></div></section>
- <section class="uon-rd-support-section" data-feature="support-centers"><div class="uon-rd-container"><div class="uon-rd-section-head centered uon-rd-support-head"><span>${t('مراكز الدعم','Support centers')}</span><h2>${t('دعم أكاديمي لما تحتاجه','Academic support when you need it')}</h2><p>${t('أنجز للسنة التأسيسية، ومسالك التعلم لطلاب التخصص — والحجز من نفس المكان.','Anjiz for foundation students and Learning Pathways for major students — with booking in one place.')}</p></div><div class="uon-rd-support-grid" id="rdSupportCenters" aria-busy="true">${supportFallback.map(supportCard).join('')}</div></div></section>
- <section class="uon-rd-section alt"><div class="uon-rd-container"><div class="uon-rd-more">${more.map(mini).join('')}</div><div class="uon-rd-all"><a class="uon-rd-btn" href="tools.html" data-feature="tools">${t('استعرض كل خدمات UON Hub','Browse all UON Hub services')} ←</a></div></div></section></main>`;
+ const hour=new Date().getHours(),greeting=hour<12?t('صباح الخير','Good morning'):t('مساء الخير','Good evening');
+ main.outerHTML=`<main class="calm-main" id="calmMain" tabindex="-1">
+ <div class="calm-col">
+  <section class="calm-intro"><h1>${greeting}</h1>
+   <div class="workspace-search-wrap"><form class="calm-search" id="rdSearch" role="search">${icon('search')}<input id="rdSearchInput" type="search" enterkeyhint="search" autocomplete="off" maxlength="180" aria-label="${t('ابحث عن مادة أو خدمة','Search for a course or service')}" aria-describedby="rdSearchStatus" placeholder="${t('رمز المادة، اسمها، أو خدمة','Course code, name, or service')}"><button class="calm-sr" type="submit">${t('بحث','Search')}</button></form><div id="rdSearchResults" class="workspace-search-results" aria-label="${t('اقتراحات البحث','Search suggestions')}" hidden></div><span id="rdSearchStatus" class="calm-sr" role="status"></span></div></section>
+  <section class="calm-block calm-tools"><h2>${t('أدواتك','Your tools')}</h2><div class="calm-tiles">${tools.map(tile).join('')}</div></section>
+  <section class="calm-block calm-recent" id="rdRecentCourses" data-feature="courses" hidden></section>
+  <section class="calm-block calm-uni"><h2>${t('الجامعة','University')}</h2><div class="calm-list">${university.map(row).join('')}</div></section>
+  <section class="calm-block calm-more"><h2>${t('المزيد','More')}</h2><div class="calm-list">${more.map(row).join('')}</div></section>
+ </div>
+ <div class="calm-col calm-side">
+  <section class="calm-lecture" id="rdNextClass" data-feature="schedule" aria-label="${t('جدولك الدراسي','Your schedule')}"></section>
+  <a class="uon-rd-academic calm-pill" href="academic-calendar.html" data-feature="calendar"><span class="uon-rd-academic-icon">${icon('cal')}</span><strong>${esc(academic.text)}</strong><span class="calm-next">${icon('next')}</span></a>
+  <section class="exam-season" id="rdExamSeason" hidden></section>
+  <section class="calm-block calm-support" data-feature="support-centers"><h2>${t('مراكز الدعم','Support centers')}</h2><div class="calm-support-grid" id="rdSupportCenters" aria-busy="true">${supportFallback.map(supportCard).join('')}</div></section>
+ </div></main>`;
  document.querySelector('.site-header')?.removeAttribute('aria-busy');
- renderPersonalWorkspace();bindHomeSearch();mountStudentDock('home',en);
+ renderPersonalWorkspace();bindHomeSearch();window.dispatchEvent(new Event('uon:home-ready'));mountStudentDock('home',en);
  window.addEventListener('focus',renderPersonalWorkspace);
  window.addEventListener('storage',renderPersonalWorkspace);
  setInterval(()=>{if(!document.hidden)renderPersonalWorkspace()},60000);

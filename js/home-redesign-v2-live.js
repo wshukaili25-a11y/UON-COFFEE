@@ -50,33 +50,22 @@ function arabicDayCount(value){
 }
 function academicText(){
  const academic=currentAcademicPulse(new Date());
- if(!academic)return{icon:'📅',text:t('ما فيه موعد أكاديمي قريب حاليًا.','No upcoming academic date right now.')};
+ if(!academic)return{text:t('ما فيه موعد أكاديمي قريب حاليًا.','No upcoming academic date right now.')};
  const title=titleOf(academic);
- if(academic.state==='active')return{icon:academic.icon||'📅',text:`${title} • ${t('جاري الآن','Happening now')}`};
+ if(academic.state==='active')return{text:`${title} • ${t('جاري الآن','Happening now')}`};
  const days=Math.max(0,Number(academic.daysUntilStart)||0);
  let when='';
  if(days===0)when=t('اليوم','Today');
  else if(en)when=`in ${days} ${days===1?'day':'days'}`;
  else when=`بعد ${arabicDayCount(days)}`;
- return{icon:academic.icon||'📅',text:`${title} • ${when}`};
+ return{text:`${title} • ${when}`};
 }
 function refreshAcademicCard(){
  const data=academicText();
  const card=document.querySelector('.uon-rd-academic');
  if(!card)return;
- const icon=card.querySelector('.uon-rd-academic-icon');
  const text=card.querySelector('strong');
- setText(icon,data.icon);
  if(text){setText(text,data.text);text.dir=en?'ltr':'rtl'}
-}
-function normalizeHomeCards(){
- document.querySelectorAll('.uon-rd-card-featured').forEach(card=>card.classList.remove('uon-rd-card-featured'));
-}
-function refreshHomeControls(){
- const ai=document.querySelector('.uon-rd-shortcuts a[href*="assistant"]');
- setText(ai,'🤖 UON AI');
- const search=document.querySelector('#rdSearch button[type="submit"]');
- setText(search,`🔍 ${t('بحث','Search')}`);
 }
 function refreshSupportCards(){
  document.querySelectorAll('.uon-rd-support-card').forEach(card=>{
@@ -109,9 +98,7 @@ function refreshEnglishFooter(){
  footer.dir='ltr';
 }
 function refresh(){
- normalizeHomeCards();
  refreshAcademicCard();
- refreshHomeControls();
  refreshSupportCards();
  refreshLegalNotice();
  refreshEnglishFooter();
@@ -125,6 +112,7 @@ function watchAsyncContent(){
 
 refresh();
 watchAsyncContent();
+window.addEventListener('uon:home-ready',()=>{refresh();watchAsyncContent()});
 setInterval(refreshAcademicCard,60*1000);
 window.addEventListener('focus',refresh);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
