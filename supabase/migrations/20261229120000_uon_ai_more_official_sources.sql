@@ -1,0 +1,20 @@
+-- More official University of Nizwa pages for UON AI, matching the settings of the existing ones.
+insert into public.import_sources
+  (provider,source_id,source_name,source_url,source_type,active,trust_level,refresh_minutes,allow_auto_publish,settings,next_sync_at)
+values
+  ('university_page','uon-registration','University of Nizwa — Deanship of Registration and Records','https://www.unizwa.edu.om/index.php?contentid=9&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','registration','official',true),now()),
+  ('university_page','uon-policies','University of Nizwa — Academic Policies and Guidelines','https://www.unizwa.edu.om/index.php?contentid=1864&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','policy','official',true),now()),
+  ('university_page','uon-prospective','University of Nizwa — Prospective Students','https://www.unizwa.edu.om/index.php?contentid=1043&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','admissions','official',true),now()),
+  ('university_page','uon-current-students','University of Nizwa — Current Students','https://www.unizwa.edu.om/index.php?contentid=1042&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','student-services','official',true),now()),
+  ('university_page','uon-student-affairs','University of Nizwa — Deanship of Student Affairs','https://www.unizwa.edu.om/index.php?contentid=2319&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','student-services','official',true),now()),
+  ('university_page','uon-library','University of Nizwa — Main Library','https://www.unizwa.edu.om/index.php?contentid=1875&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','services','official',true),now()),
+  ('university_page','uon-writing-center','University of Nizwa — The Writing Center','https://www.unizwa.edu.om/index.php?contentid=1878&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','services','official',true),now()),
+  ('university_page','uon-learning-enhancement','University of Nizwa — The Learning Enhancement Center','https://www.unizwa.edu.om/index.php?contentid=618&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','services','official',true),now()),
+  ('university_page','uon-cis','University of Nizwa — Center for Information Systems','https://www.unizwa.edu.om/index.php?contentid=16&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','e-services','official',true),now()),
+  ('university_page','uon-lifelong-learning','University of Nizwa — Lifelong Learning Institute','https://www.unizwa.edu.om/index.php?contentid=35&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','programs','official',true),now()),
+  ('university_page','uon-graduate-studies','University of Nizwa — Deanship of Graduate Studies','https://www.unizwa.edu.om/index.php?contentid=1045&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','programs','official',true),now()),
+  ('university_page','uon-arts-sciences','University of Nizwa — College of Arts and Sciences','https://www.unizwa.edu.om/index.php?contentid=50&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','programs','official',true),now()),
+  ('university_page','uon-economics-is','University of Nizwa — College of Economics, Management and Information Systems','https://www.unizwa.edu.om/index.php?contentid=15&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','programs','official',true),now()),
+  ('university_page','uon-engineering','University of Nizwa — College of Engineering and Architecture','https://www.unizwa.edu.om/index.php?contentid=52&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','programs','official',true),now()),
+  ('university_page','uon-health-sciences','University of Nizwa — College of Health Sciences','https://www.unizwa.edu.om/index.php?contentid=54&lang=en','official_web',true,100,1440,true,jsonb_build_object('category','programs','official',true),now())
+on conflict (provider,source_id) do nothing;
