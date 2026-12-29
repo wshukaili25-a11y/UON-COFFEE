@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarContext, relevantContext } from '../supabase/functions/uon-ai-chat-v64/conversation.mjs';
+import { calendarContext, relevantContext, endedPeriodAnswer } from '../supabase/functions/uon-ai-chat-v64/conversation.mjs';
 
 const events = [
   { title: 'فترة التسجيل الأولى لفصل الربيع', event_type: 'registration', start_date: '2026-12-13', end_date: '2026-12-17' },
@@ -21,4 +21,13 @@ test('an upcoming period is given without the ended note', () => {
   const rows = calendarContext(question, events, '2026-12-01');
   assert.equal(rows.length, 1);
   assert.doesNotMatch(rows[0].description, /انتهت/);
+});
+
+test('the ended period is answered directly, with its dates', () => {
+  const ctx = relevantContext(question, calendarContext(question, events, '2026-12-29'));
+  const { answer } = endedPeriodAnswer(ctx, 'ar');
+  assert.match(answer, /13 ديسمبر 2026/);
+  assert.match(answer, /17 ديسمبر 2026/);
+  assert.match(answer, /انتهت/);
+  assert.equal(endedPeriodAnswer(calendarContext(question, events, '2026-12-01'), 'ar'), null);
 });
