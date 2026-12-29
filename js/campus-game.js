@@ -1,109 +1,139 @@
+import { THREE, buildCampus, ribbon, student } from './campus-scene.js';
 import { bounds, buildGrid, centroid, distanceToPolygon, findPath, isBlocked, places } from './campus-map-core.js';
 
 const $ = id => document.getElementById(id);
-const canvas = $('campusCanvas'), ctx = canvas.getContext('2d');
-const SPEED = 14, ARRIVE = 7;
+const canvas = $('campusCanvas'), mini = $('campusMini'), ctx = mini.getContext('2d');
+const WALK = 4.5, RUN = 11, AUTO = 8, TURN = 2.4, ARRIVE = 7;
 const keys = new Set();
-let map, grid, view, list, player, target = null, route = [], autoWalk = false, overview = false, last = 0, routeAge = 0, facing = 0, step = 0;
+let map, grid, view, list, renderer, scene, camera, sun, avatar, routeMesh;
+let target = null, route = [], autoWalk = false, expanded = false, routeAge = 0, last = 0;
+let labels = [], phase = 0, stride = 0, heading = Math.PI, orbit = 0, pitch = .32, dragging = null;
+const player = { x: 0, y: 0 };
 
 const arrivedAt = place => (x, y) => distanceToPolygon(x, y, place.pts) <= ARRIVE;
+const english = () => document.documentElement.lang === 'en';
+const clearance = (x, y) => map.buildings.reduce((best, b) => (b.kind === 'roof' ? best : Math.min(best, distanceToPolygon(x, y, b.pts))), Infinity);
 
 function updateRoute() {
   routeAge = 0;
   route = target ? findPath(grid, [player.x, player.y], centroid(target.pts), arrivedAt(target)) : [];
+  if (routeMesh) { scene.remove(routeMesh); routeMesh.geometry.dispose(); routeMesh = null; }
+  if (route.length > 1) {
+    routeMesh = ribbon([[player.x, player.y], ...route.slice(1)], .5, .14, new THREE.MeshBasicMaterial({ color: '#ff7a1a', side: THREE.DoubleSide }));
+    scene.add(routeMesh);
+  }
 }
 
-function choose(place, walk) {
-  target = place; autoWalk = Boolean(place) && walk;
+function choose(place) {
+  target = place; autoWalk = false;
   $('campusPlace').value = place ? String(list.indexOf(place)) : '';
   updateRoute();
 }
 
+// Heading is the angle around the up axis: forward is (sin h, cos h) in map (x, y).
 function move(dt) {
-  let dx = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), dy = (keys.has('down') ? 1 : 0) - (keys.has('up') ? 1 : 0);
-  if (dx || dy) autoWalk = false;
-  else if (autoWalk) {
-    while (route.length && Math.hypot(route[0][0] - player.x, route[0][1] - player.y) < 1) route.shift();
-    if (route.length) { dx = route[0][0] - player.x; dy = route[0][1] - player.y; }
-    else autoWalk = false;
+  const turn = (keys.has('left') ? 1 : 0) - (keys.has('right') ? 1 : 0);
+  let forward = (keys.has('up') ? 1 : 0) - (keys.has('down') ? .6 : 0);
+  if (turn || forward) autoWalk = false;
+  heading += turn * TURN * dt;
+  let speed = keys.has('run') ? RUN : WALK;
+  if (autoWalk) {
+    while (route.length && Math.hypot(route[0][0] - player.x, route[0][1] - player.y) < 1.2) route.shift();
+    if (!route.length) {
+      autoWalk = false;
+      const [x, y] = centroid(target.pts);
+      heading = Math.atan2(x - player.x, y - player.y);
+    }
+    else {
+      const wanted = Math.atan2(route[0][0] - player.x, route[0][1] - player.y);
+      const difference = Math.atan2(Math.sin(wanted - heading), Math.cos(wanted - heading));
+      heading += difference * Math.min(1, dt * 6);
+      const step = Math.min(AUTO * dt, Math.hypot(route[0][0] - player.x, route[0][1] - player.y));
+      player.x += Math.sin(wanted) * step; player.y += Math.cos(wanted) * step;
+      forward = 1; speed = AUTO;
+    }
+  } else if (forward) {
+    const step = forward * speed * dt, now = clearance(player.x, player.y);
+    // Try each axis on its own so the student slides along walls.
+    for (const [dx, dy] of [[Math.sin(heading) * step, 0], [0, Math.cos(heading) * step]]) {
+      const after = clearance(player.x + dx, player.y + dy);
+      if (after >= .5 || after > now) { player.x += dx; player.y += dy; }
+    }
   }
-  const len = Math.hypot(dx, dy);
-  if (!len) return;
-  const d = Math.min(SPEED * (keys.has('run') ? 2 : 1) * dt, autoWalk ? len : Infinity);
-  const nx = player.x + (dx / len) * d, ny = player.y + (dy / len) * d;
-  // Try each axis on its own so the student slides along walls.
-  if (!isBlocked(grid, nx, player.y)) player.x = nx;
-  if (!isBlocked(grid, player.x, ny)) player.y = ny;
-  facing = Math.atan2(dy, dx); step += d;
+  const moving = forward !== 0;
+  stride += ((moving ? (speed > WALK ? 1.25 : 1) : 0) - stride) * Math.min(1, dt * 10);
+  if (moving) { phase += dt * speed * 1.9; if (!dragging) orbit *= Math.exp(-dt * 2); }
 }
 
-function shape(pts, close = true) {
-  ctx.beginPath();
-  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  if (close) ctx.closePath();
+function place() {
+  avatar.position.set(player.x, Math.abs(Math.sin(phase)) * .05 * stride, player.y);
+  avatar.rotation.y = heading;
+  avatar.userData.pose(phase, stride);
+  const reach = 8.5 * Math.cos(pitch), height = 1.6 + 8.5 * Math.sin(pitch);
+  // How far back the camera can sit at an angle before a wall comes between.
+  const room = a => {
+    for (let d = 1; d <= reach; d += .5) if (clearance(player.x - Math.sin(a) * d, player.y - Math.cos(a) * d) < .4) return Math.max(1.2, d - .7);
+    return reach;
+  };
+  // Swing to the side when a wall is right behind the student.
+  let angle = heading + orbit, distance = room(angle);
+  for (const side of [.5, -.5, 1, -1, 1.6, -1.6]) {
+    if (distance >= reach * .7) break;
+    const other = room(heading + orbit + side);
+    if (other > distance) { angle = heading + orbit + side; distance = other; }
+  }
+  camera.position.lerp(new THREE.Vector3(player.x - Math.sin(angle) * distance, height + (reach - distance) * .35, player.y - Math.cos(angle) * distance), .18);
+  camera.lookAt(player.x, 1.7, player.y);
+  // A sign right beside the student would fill the screen.
+  for (const label of labels) label.visible = Math.hypot(label.position.x - player.x, label.position.z - player.y) > 22;
+  sun.position.set(player.x + 40, 70, player.y + 25);
+  sun.target.position.set(player.x, 0, player.y);
 }
 
-function camera(w, h) {
-  if (!overview) return { scale: 4, cx: player.x, cy: player.y };
-  return { scale: Math.min(w / (view.maxX - view.minX), h / (view.maxY - view.minY)), cx: (view.minX + view.maxX) / 2, cy: (view.minY + view.maxY) / 2 };
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width === Math.round(w * ratio) && canvas.height === Math.round(h * ratio)) return;
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
 }
 
-function draw() {
-  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
-  if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
-  if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
-  const { scale, cx, cy } = camera(w, h);
-  const screen = ([x, y]) => [(x - cx) * scale + w / 2, (y - cy) * scale + h / 2];
+// The corner map shows the surroundings; tapped, it grows to the whole campus.
+function miniView() {
+  const w = mini.clientWidth, h = mini.clientHeight;
+  if (!expanded) return { w, h, scale: 1.1, cx: player.x, cy: player.y };
+  return { w, h, scale: Math.min(w / (view.maxX - view.minX), h / (view.maxY - view.minY)), cx: (view.minX + view.maxX) / 2, cy: (view.minY + view.maxY) / 2 };
+}
 
+function drawMini() {
+  const { w, h, scale, cx, cy } = miniView(), dpr = window.devicePixelRatio || 1;
+  if (mini.width !== Math.round(w * dpr) || mini.height !== Math.round(h * dpr)) { mini.width = Math.round(w * dpr); mini.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#e8dfc8'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#efe6cf'; ctx.fillRect(0, 0, w, h);
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (w / 2 - cx * scale), dpr * (h / 2 - cy * scale));
+  const shape = (pts, close) => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); if (close) ctx.closePath(); };
   ctx.lineCap = ctx.lineJoin = 'round';
-  for (const p of map.paths) { shape(p.pts, false); ctx.strokeStyle = p.road ? '#b9b3a4' : '#f7f2e4'; ctx.lineWidth = p.road ? 7 : 3; ctx.stroke(); }
-  for (const a of map.areas) { shape(a.pts); ctx.fillStyle = a.kind === 'parking' || a.kind === 'bus_station' ? '#cbc7ba' : '#b9d6b0'; ctx.fill(); }
-  for (const b of map.buildings) {
-    shape(b.pts);
-    ctx.fillStyle = target && b.ar === target.ar ? '#f0b429' : b.ar ? '#2f7d5b' : '#9db5a8';
-    ctx.fill(); ctx.strokeStyle = '#1d4d39'; ctx.lineWidth = .8; ctx.stroke();
-  }
-  if (route.length) { shape([[player.x, player.y], ...route], false); ctx.strokeStyle = '#e0662f'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]); }
-
+  for (const p of map.paths) { shape(p.pts); ctx.strokeStyle = p.road ? '#b3ad9e' : '#fff'; ctx.lineWidth = p.road ? 7 : 3; ctx.stroke(); }
+  for (const b of map.buildings) { shape(b.pts, true); ctx.fillStyle = target && b.ar === target.ar ? '#f0a020' : b.ar ? '#2f7d5b' : '#9db5a8'; ctx.fill(); }
+  if (route.length) { shape([[player.x, player.y], ...route]); ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = 3 / scale; ctx.stroke(); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.font = '700 12px Tajawal, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3;
-  const taken = [];
-  const english = document.documentElement.lang === 'en';
-  for (const place of target ? [target, ...list] : list) {
-    const [x, y] = screen(centroid(place.pts)), label = english ? place.en : place.ar;
-    const half = ctx.measureText(label).width / 2;
-    if (x + half < 0 || x - half > w || y < 0 || y > h || taken.some(t => Math.abs(t.y - y) < 14 && Math.abs(t.x - x) < t.half + half)) continue;
-    taken.push({ x, y, half });
-    ctx.strokeStyle = '#fff'; ctx.strokeText(label, x, y); ctx.fillStyle = '#10251c'; ctx.fillText(label, x, y);
-  }
-
-  // The student: body, head with a cap, and two feet that alternate while walking.
-  const [px, py] = screen([player.x, player.y]);
-  ctx.save(); ctx.translate(px, py);
-  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 9, 9, 4, 0, 0, 7); ctx.fill();
-  ctx.rotate(facing);
-  const swing = Math.sin(step * 1.5) * 4;
-  ctx.fillStyle = '#3b2f2f'; ctx.fillRect(swing - 2, -7, 6, 4); ctx.fillRect(-swing - 2, 3, 6, 4);
-  ctx.fillStyle = '#2456a6'; ctx.beginPath(); ctx.ellipse(0, 0, 6, 9, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#d9a066'; ctx.beginPath(); ctx.arc(1, 0, 5.5, 0, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, 7); ctx.fill();
-  ctx.restore();
+  ctx.translate((player.x - cx) * scale + w / 2, (player.y - cy) * scale + h / 2);
+  ctx.rotate(-heading);
+  ctx.beginPath(); ctx.moveTo(0, 9); ctx.lineTo(6, -6); ctx.lineTo(-6, -6); ctx.closePath();
+  ctx.fillStyle = '#d5232b'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
 }
 
 function status() {
-  const english = document.documentElement.lang === 'en';
   let text;
   if (target) {
     const metres = route.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - route[i][0], p[1] - route[i][1]), 0);
-    if (arrivedAt(target)(player.x, player.y)) text = english ? `You reached ${target.en} ✅` : `وصلت: ${target.ar} ✅`;
-    else if (route.length) text = english ? `${target.en}: about ${Math.round(metres)} m. Follow the orange line.` : `${target.ar}: باقي تقريبًا ${Math.round(metres)} متر. اتبع الخط البرتقالي.`;
-    else text = english ? `No walking route found to ${target.en}.` : `ما لقيت طريق إلى ${target.ar}.`;
+    if (arrivedAt(target)(player.x, player.y)) text = english() ? `You reached ${target.en} ✅` : `وصلت: ${target.ar} ✅`;
+    else if (route.length) text = english() ? `${target.en}: about ${Math.round(metres)} m. Follow the orange line.` : `${target.ar}: باقي تقريبًا ${Math.round(metres)} متر. اتبع الخط البرتقالي.`;
+    else text = english() ? `No walking route found to ${target.en}.` : `ما لقيت طريق إلى ${target.ar}.`;
   } else {
     const near = list.find(p => distanceToPolygon(player.x, player.y, p.pts) <= ARRIVE);
-    text = near ? (english ? `You are next to ${near.en}` : `أنت جنب ${near.ar}`) : (english ? 'Walk around, or choose a destination.' : 'امشِ بحرية، أو اختر وجهتك.');
+    text = near ? (english() ? `You are next to ${near.en}` : `أنت جنب ${near.ar}`) : (english() ? 'Walk around, or choose a destination.' : 'امشِ بحرية، أو اختر وجهتك.');
   }
   if ($('campusStatus').textContent !== text) $('campusStatus').textContent = text;
 }
@@ -112,19 +142,46 @@ function frame(now) {
   const dt = Math.min((now - last) / 1000 || 0, .05);
   last = now; routeAge += dt;
   move(dt);
-  if (target && routeAge > .5) updateRoute();
-  draw(); status();
+  if (target && routeAge > .6) updateRoute();
+  resize(); place();
+  renderer.render(scene, camera);
+  drawMini(); status();
   requestAnimationFrame(frame);
 }
 
 const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'run', ShiftRight: 'run' };
-addEventListener('keydown', e => { if (KEYS[e.code] && !/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) { keys.add(KEYS[e.code]); e.preventDefault(); } });
-addEventListener('keyup', e => keys.delete(KEYS[e.code]));
-addEventListener('blur', () => keys.clear());
-for (const button of document.querySelectorAll('[data-move]')) {
-  button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); keys.add(button.dataset.move); });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, () => keys.delete(button.dataset.move));
-  button.addEventListener('contextmenu', e => e.preventDefault());
+
+function controls() {
+  addEventListener('keydown', e => { if (KEYS[e.code] && !/^(SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName)) { keys.add(KEYS[e.code]); e.preventDefault(); } });
+  addEventListener('keyup', e => keys.delete(KEYS[e.code]));
+  addEventListener('blur', () => keys.clear());
+  for (const button of document.querySelectorAll('[data-move]')) {
+    button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); keys.add(button.dataset.move); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, () => keys.delete(button.dataset.move));
+    button.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  // Drag the scene to look around.
+  canvas.addEventListener('pointerdown', e => { dragging = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    orbit -= (e.clientX - dragging[0]) * .006;
+    pitch = Math.max(.08, Math.min(1.25, pitch + (e.clientY - dragging[1]) * .004));
+    dragging = [e.clientX, e.clientY];
+  });
+  for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { dragging = null; });
+  const expand = on => { expanded = on; mini.classList.toggle('is-open', on); $('campusOverview').setAttribute('aria-pressed', String(on)); };
+  $('campusOverview').addEventListener('click', () => expand(!expanded));
+  mini.addEventListener('click', e => {
+    if (!expanded) { expand(true); return; }
+    const rect = mini.getBoundingClientRect(), { w, h, scale, cx, cy } = miniView();
+    const x = (e.clientX - rect.left - w / 2) / scale + cx, y = (e.clientY - rect.top - h / 2) / scale + cy;
+    const hit = list.find(p => distanceToPolygon(x, y, p.pts) <= 4);
+    if (hit) choose(hit);
+    expand(false);
+  });
+  $('campusPlace').addEventListener('change', e => { choose(e.target.value === '' ? null : list[Number(e.target.value)]); e.target.blur(); });
+  $('campusWalk').addEventListener('click', e => { e.currentTarget.blur(); if (target) { updateRoute(); autoWalk = true; orbit = 0; expand(false); } else $('campusPlace').focus(); });
+  $('campusLook').addEventListener('change', e => { scene.remove(avatar); avatar = student(e.target.value === 'female'); scene.add(avatar); e.target.blur(); });
 }
 
 async function start() {
@@ -132,28 +189,41 @@ async function start() {
     const response = await fetch('data/campus-map.json');
     if (!response.ok) throw new Error(String(response.status));
     map = await response.json();
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   } catch {
-    $('campusStatus').textContent = 'تعذر تحميل الخريطة. حدّث الصفحة.';
+    $('campusStatus').textContent = 'تعذر تشغيل الخريطة ثلاثية الأبعاد. حدّث الصفحة أو جرّب متصفحًا أحدث.';
     return;
   }
   grid = buildGrid(map); view = bounds({ buildings: map.buildings, areas: [], paths: [] }, 25); list = places(map);
-  // Start beside the bus parking, where most students arrive.
+  await document.fonts.load('700 44px Tajawal').catch(() => {});
+
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color('#a9d3f0');
+  scene.fog = new THREE.Fog('#c9dcea', 260, 1300);
+  camera = new THREE.PerspectiveCamera(58, 1, .1, 2500);
+  scene.add(new THREE.HemisphereLight('#dcecff', '#a58b66', 1.5));
+  sun = new THREE.DirectionalLight('#fff2d6', 2);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 200 });
+  sun.shadow.bias = -.0005;
+  scene.add(sun, sun.target);
+  labels = buildCampus(scene, map, grid);
+  avatar = student(false);
+  scene.add(avatar);
+
+  // Start beside the bus parking, where most students arrive, facing the campus.
   const gate = list.find(p => p.en === 'Bus Parking') || list[0];
-  const [sx, sy] = findPath(grid, centroid(gate.pts), centroid(gate.pts), () => true)[0];
-  player = { x: sx, y: sy };
-  $('campusPlace').append(...list.map((p, i) => new Option(document.documentElement.lang === 'en' ? p.en : p.ar, String(i))));
-  $('campusPlace').addEventListener('change', e => { choose(e.target.value === '' ? null : list[Number(e.target.value)], false); e.target.blur(); });
-  $('campusWalk').addEventListener('click', () => { if (target) { updateRoute(); autoWalk = true; overview = false; } else $('campusPlace').focus(); });
-  $('campusOverview').addEventListener('click', e => { overview = !overview; e.currentTarget.setAttribute('aria-pressed', String(overview)); });
-  // Tapping a named building in the overview or nearby makes it the destination.
-  canvas.addEventListener('click', e => {
-    const rect = canvas.getBoundingClientRect(), w = rect.width, h = rect.height;
-    const { scale, cx, cy } = camera(w, h);
-    const x = (e.clientX - rect.left - w / 2) / scale + cx, y = (e.clientY - rect.top - h / 2) / scale + cy;
-    const hit = list.find(p => distanceToPolygon(x, y, p.pts) <= 3);
-    if (hit) choose(hit, false);
-  });
-  window.campusGame = { get player() { return player; }, get route() { return route; } };
+  [player.x, player.y] = findPath(grid, centroid(gate.pts), centroid(gate.pts), () => true)[0];
+  const library = list.find(p => p.en === 'Library');
+  if (library) { const [x, y] = centroid(library.pts); heading = Math.atan2(x - player.x, y - player.y); }
+  camera.position.set(player.x - Math.sin(heading) * 8, 4, player.y - Math.cos(heading) * 8);
+
+  $('campusPlace').append(...list.map((p, i) => new Option(english() ? p.en : p.ar, String(i))));
+  controls();
+  window.campusGame = { player, get route() { return route; }, get camera() { return camera; } };
   requestAnimationFrame(frame);
 }
 

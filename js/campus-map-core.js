@@ -37,7 +37,13 @@ export function buildGrid(map, cell = 3) {
       for (let c = Math.floor((Math.min(...xs) - box.minX) / cell); c <= (Math.max(...xs) - box.minX) / cell; c++)
         if (inPolygon(box.minX + (c + .5) * cell, box.minY + (r + .5) * cell, pts)) blocked[r * cols + c] = 1;
   }
-  return { ...box, cell, cols, rows, blocked };
+  // Cells that touch a building cost more, so routes keep to the middle of walkways.
+  const near = new Uint8Array(cols * rows);
+  blocked.forEach((value, i) => {
+    if (!value) return;
+    for (const n of [i - 1, i + 1, i - cols, i + cols, i - cols - 1, i - cols + 1, i + cols - 1, i + cols + 1]) if (n >= 0 && n < near.length) near[n] = 1;
+  });
+  return { ...box, cell, cols, rows, blocked, near };
 }
 
 export function isBlocked(grid, x, y) {
@@ -47,7 +53,7 @@ export function isBlocked(grid, x, y) {
 
 // A* from a point to the first free cell that satisfies `arrived`; `aim` only steers the search.
 export function findPath(grid, from, aim, arrived) {
-  const { cols, rows, cell, minX, minY, blocked } = grid;
+  const { cols, rows, cell, minX, minY, blocked, near } = grid;
   const centre = i => [minX + (i % cols + .5) * cell, minY + (Math.floor(i / cols) + .5) * cell];
   const start = Math.floor((from[1] - minY) / cell) * cols + Math.floor((from[0] - minX) / cell);
   const cost = new Float32Array(cols * rows).fill(Infinity), prev = new Int32Array(cols * rows).fill(-1), done = new Uint8Array(cols * rows);
@@ -88,7 +94,7 @@ export function findPath(grid, from, aim, arrived) {
       const n = nr * cols + nc;
       // No diagonal squeezing between two building corners.
       if (blocked[n] || (dc && dr && (blocked[r * cols + nc] || blocked[nr * cols + c]))) continue;
-      const g = cost[i] + (dc && dr ? Math.SQRT2 : 1) * cell;
+      const g = cost[i] + (dc && dr ? Math.SQRT2 : 1) * cell * (near[n] ? 2.5 : 1);
       if (g >= cost[n]) continue;
       cost[n] = g; prev[n] = i;
       const [nx, ny] = centre(n);
