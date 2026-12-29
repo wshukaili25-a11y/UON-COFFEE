@@ -94,7 +94,7 @@ function renderFooter(settings=footerFallback){
  const label=normalizeFooterValue(settings.footer_credit_label,footerFallback.footer_credit_label);
  const url=normalizeFooterUrl(settings.footer_credit_url);
  const rights=normalizeFooterValue(settings.footer_rights,footerFallback.footer_rights);
- footer.innerHTML=`<div class="uon-rd-container uon-rd-footer-main"><p class="uon-rd-footer-prayer">${esc(top)}</p><p class="uon-rd-footer-credit">${esc(prefix)}</p><a class="uon-rd-footer-handle" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a><p class="uon-rd-footer-rights">${esc(rights)}</p></div>`;
+ footer.innerHTML=`<div class="uon-rd-container uon-rd-footer-main"><p class="uon-rd-footer-prayer">${esc(top)}</p><p class="uon-rd-footer-credit">${esc(prefix)}</p><a class="uon-rd-footer-handle" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a><p class="uon-rd-footer-rights">${esc(rights)}</p><a class="uon-rd-footer-handle" href="privacy.html">${document.documentElement.lang==='en'?'Privacy':'الخصوصية'}</a></div>`;
  footer.removeAttribute('aria-busy');
 }
 async function loadFooterSettings(){

@@ -56,9 +56,29 @@ export function exportPractice(code, quiz) {
   practiceKey(code);
   return JSON.stringify({format:'uon-personal-practice', version:1, course:code, ...validateQuiz(quiz)}, null, 2);
 }
+// Plain study file: a question line, four options marked * (correct) or - (wrong),
+// an optional "شرح:" / "Why:" line, and a blank line between questions.
+export function parseStudyText(text) {
+  const blocks = text.replace(/^\uFEFF/, '').split(/\r?\n[ \t]*\r?\n/).map(block => block.split(/\r?\n/).map(line => line.trim()).filter(Boolean)).filter(lines => lines.length);
+  const questions = blocks.map(lines => {
+    const prompt = [], options = [], correct = [];
+    let explanation = '';
+    for (const line of lines) {
+      const option = /^([*-])\s*(.+)$/.exec(line), why = /^(?:شرح|why)\s*:\s*(.*)$/i.exec(line);
+      if (option) { if (option[1] === '*') correct.push(options.length); options.push(option[2]); }
+      else if (why) explanation = why[1];
+      else if (!options.length) prompt.push(line);
+      else throw new Error('text');
+    }
+    if (correct.length !== 1) throw new Error('answer');
+    return {prompt:prompt.join(' '), options, answer:correct[0], explanation};
+  });
+  return validateQuiz({questions});
+}
 export function parsePracticeBackup(text, code) {
   if (typeof text !== 'string' || text.length > 400000) throw new Error('size');
-  const value = JSON.parse(text);
+  if (!text.replace(/^\uFEFF/, '').trimStart().startsWith('{')) { practiceKey(code); return parseStudyText(text); }
+  const value = JSON.parse(text.replace(/^\uFEFF/, ''));
   if (value.format !== 'uon-personal-practice' || value.version !== 1) throw new Error('format');
   practiceKey(code);
   if (value.course !== code) throw new Error('course');
