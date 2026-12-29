@@ -211,8 +211,14 @@ export function calendarContext(question, events, today) {
   if(intent(q)!=='calendar' || serviceTopic(q))return [];
   const historical=/20[0-9]{2}|٢٠[٠-٩]{2}|الماضي|السابق|past|previous/.test(q);
   const kind=/تسجيل|registration/.test(q)?'registration':/اختبار|امتحان|exam/.test(q)?'exam':null;
-  return events.filter(e=>(historical || (e.end_date||e.start_date)>=today) && (!kind||e.event_type===kind)).map(e=>({
-    type:'تقويم UON Hub',title:e.title,description:`${e.description||''} — البداية: ${e.start_date} — النهاية: ${e.end_date||e.start_date}. هذه بيانات تقويم UON Hub؛ راجع التقويم الرسمي للتأكيد.`,
+  const last=e=>e.end_date||e.start_date;
+  const ofKind=events.filter(e=>!kind||e.event_type===kind);
+  let chosen=ofKind.filter(e=>historical || last(e)>=today), ended=false;
+  // Every registration or exam period may be over before the next one is
+  // published: say when the latest one was instead of saying nothing.
+  if(!chosen.length&&kind){chosen=[...ofKind].sort((a,b)=>String(last(b)).localeCompare(String(last(a)))).slice(0,1);ended=true}
+  return chosen.map(e=>({
+    type:'تقويم UON Hub',title:e.title,description:`${ended?'انتهت هذه الفترة، وما أضيف موعد قادم لها في تقويم UON Hub. ':''}${e.description||''} — البداية: ${e.start_date} — النهاية: ${last(e)}. هذه بيانات تقويم UON Hub؛ راجع التقويم الرسمي للتأكيد.`,
     url:'https://uonhub.space/academic-calendar.html',official:false,score:0
   }));
 }
