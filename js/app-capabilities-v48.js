@@ -5,7 +5,7 @@ const MAX_SAVED=30;
 const maintenanceGuardPromise=(async()=>{
  try{
   const{enforceUonMaintenance,watchUonMaintenance}=await import(`./core.js`);
-  const blocked=await enforceUonMaintenance();
+  const blocked=enforceUonMaintenance();
   watchUonMaintenance();
   return blocked;
  }catch(error){

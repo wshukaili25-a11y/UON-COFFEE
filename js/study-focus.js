@@ -1,7 +1,7 @@
 import {toast,esc,enforceUonMaintenance,watchUonMaintenance} from './core.js';
 import {STUDY_ACTIVE_KEY,addStudySession,formatStudyDuration,readStudySessions,readStudySettings,saveStudySettings,scheduleCourses,studyStats} from './study-focus-data.js?v=63.0.0';
 
-await enforceUonMaintenance();watchUonMaintenance();
+enforceUonMaintenance();watchUonMaintenance();
 const $=selector=>document.querySelector(selector);
 const timer=$('#focusTimer'),statusNode=$('#focusStatus'),ring=$('#focusRing'),course=$('#focusCourse'),kind=$('#focusKind');
 const startBtn=$('#focusStart'),pauseBtn=$('#focusPause'),finishBtn=$('#focusFinish'),resetBtn=$('#focusReset');

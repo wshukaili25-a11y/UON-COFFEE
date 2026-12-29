@@ -1,7 +1,7 @@
 import {setupNav,enforceUonMaintenance,watchUonMaintenance,$,toast,esc,uid} from './core.js';
 
 setupNav();
-await enforceUonMaintenance();
+enforceUonMaintenance();
 watchUonMaintenance();
 
 const STORAGE_KEY='uon-v7-schedule';

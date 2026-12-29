@@ -1,10 +1,12 @@
 import {$,get,esc,enforceUonMaintenance,watchUonMaintenance,trackEvent,debounce,installErrorCapture,applyFeatureStates} from './core.js';
 
 import{normalizeCourseCode,mountStudentDock}from'./student-workspace.js?v=68.0.0';
-await enforceUonMaintenance();
+enforceUonMaintenance();
 watchUonMaintenance();
 installErrorCapture();
 
+const en=()=>document.documentElement.lang==='en';
+const t=(ar,english)=>en()?english:ar;
 const state={courses:[],colleges:[],departments:[],programs:[],links:[],search:new URLSearchParams(location.search).get('q')||'',collegeId:'',departmentId:'',programId:new URLSearchParams(location.search).get('program')||'',sort:'code',view:localStorage.getItem('uon_course_view')||'grid'};
 const text=value=>String(value??'').trim();
 const normalize=value=>text(value).normalize('NFKD').toLowerCase().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا');
@@ -12,6 +14,7 @@ const nameAr=row=>text(row?.name_ar||row?.name_en||row?.name);
 const nameEn=row=>text(row?.name_en||row?.name_ar||row?.name);
 const programLabel=row=>text(row?.degree_ar)?`${nameAr(row)} — ${text(row.degree_ar)}`:nameAr(row);
 const requirementLabels={university:'متطلب جامعة',college:'متطلب كلية',major:'متطلب تخصص',elective:'اختياري',service:'مقرر خدمة',multiple:'يختلف حسب البرنامج'};
+const requirementLabelsEn={university:'University requirement',college:'College requirement',major:'Major requirement',elective:'Elective',service:'Service course',multiple:'Varies by programme'};
 const byOrder=(a,b)=>(Number(a.sort_order)||999)-(Number(b.sort_order)||999)||nameAr(a).localeCompare(nameAr(b),'ar');
 
 function optionList(rows,label){return `<option value="">${esc(label)}</option>`+rows.map(row=>`<option value="${esc(row.id)}">${esc(programLabel(row))}</option>`).join('')}
@@ -22,12 +25,12 @@ function selectedProgram(){return state.programs.find(row=>row.id===state.progra
 
 function refreshAcademicFilters(){
  const departments=state.departments.filter(row=>!state.collegeId||row.college_id===state.collegeId).sort(byOrder);
- $('#courseDepartment').innerHTML=optionList(departments,'كل الأقسام');
+ $('#courseDepartment').innerHTML=optionList(departments,t('كل الأقسام','All departments'));
  $('#courseDepartment').disabled=!state.collegeId;
  if(state.departmentId&&!departments.some(row=>row.id===state.departmentId))state.departmentId='';
  $('#courseDepartment').value=state.departmentId;
  const programs=state.programs.filter(row=>(!state.collegeId||row.college_id===state.collegeId)&&(!state.departmentId||row.department_id===state.departmentId)).sort(byOrder);
- $('#courseProgram').innerHTML=optionList(programs,'كل التخصصات');
+ $('#courseProgram').innerHTML=optionList(programs,t('كل التخصصات','All majors'));
  $('#courseProgram').disabled=!state.collegeId;
  if(state.programId&&!programs.some(row=>row.id===state.programId))state.programId='';
  $('#courseProgram').value=state.programId;
@@ -73,21 +76,21 @@ function visibleCourses(){
 
 function render(){
  const rows=visibleCourses(),linked=linkedCourseCodes(),academicFilter=Boolean(state.collegeId||state.departmentId||state.programId);
- $('#courseCount').textContent=`${rows.length} مقرر`;
+ $('#courseCount').textContent=t(`${rows.length} مقرر`,`${rows.length} courses`);
  const context=[];
  if(selectedCollege())context.push(nameAr(selectedCollege()));
  if(selectedDepartment())context.push(nameAr(selectedDepartment()));
  if(selectedProgram())context.push(programLabel(selectedProgram()));
- if(academicFilter&&linked?.size===0)context.push('لا توجد مقررات مربوطة بهذا الاختيار حتى الآن');
+ if(academicFilter&&linked?.size===0)context.push(t('لا توجد مقررات مربوطة بهذا الاختيار حتى الآن','No courses are linked to this selection yet'));
  $('#courseHint').textContent=context.length?` · ${context.join(' — ')}`:'';
  const catalog=$('#courseCards');
  catalog.classList.toggle('list-view',state.view==='list');
  $('#gridView').classList.toggle('active',state.view==='grid');
  $('#listView').classList.toggle('active',state.view==='list');
  catalog.innerHTML=rows.length?rows.map(course=>{
-  const code=text(course.code).toUpperCase(),title=nameAr(course)||nameEn(course)||code,subtitle=nameEn(course)!==title?nameEn(course):'',type=requirementLabels[requirementTypeFor(course)]||'';
-  return `<article class="v31-course-card"><a href="course.html?code=${encodeURIComponent(code)}"><div class="v31-course-card-head"><span class="v31-course-code">${esc(code)}</span><span class="v31-course-hours">${esc(course.credit_hours??'—')} ساعات</span></div>${type?`<span class="v31-course-college">${esc(type)}</span>`:''}<h2>${esc(title)}</h2>${subtitle?`<p>${esc(subtitle)}</p>`:''}</a><footer><a class="btn primary" href="course.html?code=${encodeURIComponent(code)}">فتح المقرر</a></footer></article>`;
- }).join(''):`<div class="course-empty"><strong>ما حصلنا مقررات مطابقة</strong><span>${academicFilter?'ما تم ربط مقررات بهذا الاختيار حتى الآن.':'غيّر البحث أو الفلاتر وجرب مرة ثانية.'}</span></div>`;
+  const code=text(course.code).toUpperCase(),title=(en()?nameEn(course):nameAr(course))||nameEn(course)||code,subtitle=!en()&&nameEn(course)!==title?nameEn(course):'',type=(en()?requirementLabelsEn:requirementLabels)[requirementTypeFor(course)]||'';
+  return `<article class="v31-course-card"><a href="course.html?code=${encodeURIComponent(code)}"><div class="v31-course-card-head"><span class="v31-course-code">${esc(code)}</span><span class="v31-course-hours">${esc(course.credit_hours??'—')} ${t('ساعات','credits')}</span></div>${type?`<span class="v31-course-college">${esc(type)}</span>`:''}<h2>${esc(title)}</h2>${subtitle?`<p>${esc(subtitle)}</p>`:''}</a><footer><a class="btn primary" href="course.html?code=${encodeURIComponent(code)}">${t('فتح المقرر','Open course')}</a></footer></article>`;
+ }).join(''):`<div class="course-empty"><strong>${t('ما حصلنا مقررات مطابقة','No matching courses')}</strong><span>${academicFilter?t('ما تم ربط مقررات بهذا الاختيار حتى الآن.','No courses are linked to this selection yet.'):t('غيّر البحث أو الفلاتر وجرب مرة ثانية.','Change the search or filters and try again.')}</span></div>`;
 }
 
 async function load(){
@@ -100,7 +103,7 @@ async function load(){
    read('course_programs','select=course_code,program_id,requirement_type,semester_no')
   ]);
   Object.assign(state,{courses,colleges,departments,programs,links});
-  $('#courseCollege').innerHTML=optionList(state.colleges.sort(byOrder),'كل الكليات');
+  $('#courseCollege').innerHTML=optionList(state.colleges.sort(byOrder),t('كل الكليات','All colleges'));
   refreshAcademicFilters();render();trackEvent('page_view',{page:'courses',courses:courses.length,programs:programs.length});
  }catch(error){
   console.error('[courses] load failed',error);
@@ -119,4 +122,6 @@ $('#courseProgram').addEventListener('change',event=>{state.programId=event.targ
 $('#courseSort').addEventListener('change',event=>{state.sort=event.target.value;render()});
 $('#gridView').addEventListener('click',()=>{state.view='grid';localStorage.setItem('uon_course_view','grid');render()});
 $('#listView').addEventListener('click',()=>{state.view='list';localStorage.setItem('uon_course_view','list');render()});
+// The language button does not reload the page, so redraw what this script wrote.
+new MutationObserver(()=>{if(!state.courses.length)return;$('#courseCollege').innerHTML=optionList(state.colleges,t('كل الكليات','All colleges'));$('#courseCollege').value=state.collegeId;refreshAcademicFilters();render()}).observe(document.documentElement,{attributeFilter:['lang']});
 load();

@@ -1,6 +1,6 @@
 import {toast,esc,rpc} from './core.js';
 
-import{normalizeExtraction,generateProposalsAsync,saveGeneratedProfile}from'./schedule-generator.js?v=69.1.0';
+import{normalizeExtraction,generateProposalsAsync,saveGeneratedProfile}from'./schedule-generator.js?v=69.2.0';
 import{fetchScheduleParser}from'./schedule-eduwave-transport-v3.js?v=69.1.0';
 const SCHEDULE_KEY='uon-v7-schedule',SESSION_KEY='uon_ai_session_v46',CLIENT_KEY='uon_ai_client_v55';
 let files=[],courses=[],proposals=[],previewUrls=[],analysisController=null,busy=false,applying=false,term='',searchLimited=false;
@@ -91,10 +91,10 @@ document.querySelector('#generateSchedules')?.addEventListener('click',async()=>
   syncReview();button.disabled=true;button.textContent='جارٍ فحص التعارضات…';
   const progress=document.createElement('p');progress.className='eduwave-analysis-status';progress.setAttribute('role','status');progress.textContent='نبحث عن أفضل الجداول بدون تعارض…';status?.append(progress);
   try{
-   const result=await generateProposalsAsync(courses,{onProgress:n=>{progress.textContent='تم فحص '+n.toLocaleString('ar')+' احتمالًا…'}});
+   const result=await generateProposalsAsync(courses,{earliest:document.querySelector('#eduwaveEarliest')?.value||'',latest:document.querySelector('#eduwaveLatest')?.value||'',onProgress:n=>{progress.textContent='تم فحص '+n.toLocaleString('ar')+' احتمالًا…'}});
    proposals=result.proposals;searchLimited=result.limited;
    if(!proposals.length){
-    const messages={course_codes:'راجع رموز المواد: أدخل رمزًا صحيحًا ومختلفًا لكل مادة.',missing_sections:'اختر شعبة مكتملة وصحيحة واحدة على الأقل لكل مادة.',search_limit:'عدد الاحتمالات كبير. قلّل عدد الشعب المختارة ثم جرّب مرة ثانية.',conflict:'لم نجد جدولًا بلا تعارض بين الشعب المختارة. جرّب شعبًا أخرى.'};
+    const messages={time_window:'ما فيه شعبة للمادة '+result.course+' داخل الأوقات المختارة. وسّع الوقت أو اختر شعبًا أكثر.',course_codes:'راجع رموز المواد: أدخل رمزًا صحيحًا ومختلفًا لكل مادة.',missing_sections:'اختر شعبة مكتملة وصحيحة واحدة على الأقل لكل مادة.',search_limit:'عدد الاحتمالات كبير. قلّل عدد الشعب المختارة ثم جرّب مرة ثانية.',conflict:'لم نجد جدولًا بلا تعارض بين الشعب المختارة. جرّب شعبًا أخرى.'};
     if(result.reason==='conflict'&&result.conflicts?.length){const first=result.conflicts[0];toast('يوجد تعارض بين '+first.a+' و '+first.b+' يوم '+first.day+' من '+first.start+' إلى '+first.end+'. ألغِ إحدى الشعب أو اختر شعبة بديلة.',true);}else toast(messages[result.reason]||'راجع المواد والشعب قبل التوليد.',true);return;
    }
    renderProposals();showStep('proposals');

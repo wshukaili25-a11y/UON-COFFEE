@@ -1,5 +1,5 @@
 import {setupNav,enforceUonMaintenance,watchUonMaintenance,$,get,notifyPending,toast,esc,openModal,closeModal,rpc} from './core.js';
-setupNav();await enforceUonMaintenance();watchUonMaintenance();
+setupNav();enforceUonMaintenance();watchUonMaintenance();
 const SESSION_KEY='uon_project_submission_session_v2';let sessionId=localStorage.getItem(SESSION_KEY);if(!sessionId){sessionId=crypto.randomUUID();localStorage.setItem(SESSION_KEY,sessionId)}
 let rows=[];
 async function load(){try{rows=await get('public_student_projects','select=id,title,owner_name,major,study_year,description,github_url,demo_url,image_url,status,featured,created_at,views,likes,updated_at,url&order=created_at.desc');render()}catch(e){toast(e.message,true)}}

@@ -3,7 +3,7 @@ import {SAVED_SUMMARIES_KEY,readSavedSummaries,toggleSavedSummary} from './saved
 import{whatsappShare,reportBrokenLink,installErrorCapture,setupNav,enforceUonMaintenance,watchUonMaintenance,$,get,notifyPending,toast,fillCollege,esc,openModal,closeModal,trackEvent,rpc}from'./core.js';
 import{courseHref}from'./student-workspace.js?v=68.0.0';
 import{compactCodes,sortRows,topCourses,readFilters,writeFilters,queryCourseCode}from'./summary-library.js?v=1.0.0';
-setupNav();await enforceUonMaintenance();watchUonMaintenance();installErrorCapture();
+setupNav();enforceUonMaintenance();watchUonMaintenance();installErrorCapture();
 
 const lang=document.documentElement.lang==='en'?'en':'ar',en=lang==='en';
 const t=(ar,enText)=>en?enText:ar;

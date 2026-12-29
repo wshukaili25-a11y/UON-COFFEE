@@ -1,5 +1,5 @@
 import{fillCollege,uid,toast,trackEvent,enforceUonMaintenance,watchUonMaintenance}from'./core.js';
-await enforceUonMaintenance();watchUonMaintenance();
+enforceUonMaintenance();watchUonMaintenance();
 const API='https://irkhvydgxpseflggbeqq.supabase.co/functions/v1/resource-upload-api';
 const form=document.querySelector('#resourceUploadForm');
 const input=document.querySelector('#resourceFiles');

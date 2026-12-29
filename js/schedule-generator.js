@@ -27,6 +27,8 @@ export function normalizeExtraction(data){
   })
  })).filter(course=>course.sections.length);
 }
+// A section fits when every meeting is inside the student's chosen hours.
+const fits=(section,earliest,latest)=>section.meetings.every(m=>(!earliest||m.start>=earliest)&&(!latest||m.end<=latest));
 const minutes=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
 function score(rows,kind){
  const active=new Set(rows.map(row=>row.day)).size;let gaps=0;
@@ -34,12 +36,13 @@ function score(rows,kind){
  const avg=rows.reduce((sum,row)=>sum+minutes(row.start),0)/Math.max(1,rows.length);
  return kind==='compact'?active*10000+gaps:kind==='gaps'?gaps*100+active:kind==='morning'?avg+active*20:kind==='late'?-avg+active*20:gaps+active*180+Math.abs(avg-720);
 }
-export function generateProposals(courses,{maxNodes=50000,maxResults=2500}={}){
+export function generateProposals(courses,{maxNodes=50000,maxResults=2500,earliest='',latest=''}={}){
  if(!Array.isArray(courses)||!courses.length)return {proposals:[],reason:'empty',limited:false};
  const codes=courses.map(course=>course.course_code);
  if(codes.some(code=>!/^[A-Z]{2,10}\d{2,4}[A-Z]?$/.test(code))||new Set(codes).size!==codes.length)return {proposals:[],reason:'course_codes',limited:false};
  const available=courses.map((course,index)=>({course,index,sections:course.sections.filter(section=>section.selected&&validMeetings(section.meetings))}));
  if(available.some(item=>!item.sections.length))return {proposals:[],reason:'missing_sections',limited:false};
+ for(const item of available){item.sections=item.sections.filter(section=>fits(section,earliest,latest));if(!item.sections.length)return {proposals:[],reason:'time_window',course:item.course.course_code,limited:false};}
  available.sort((a,b)=>a.sections.length-b.sections.length);
  let visited=0,limited=false;const combos=[];
  function walk(index,chosen,rows){
@@ -84,12 +87,13 @@ export function saveGeneratedProfile(storage,rows,name,id,now=new Date().toISOSt
 
 
 /** Async version used by the EduWave UI so large searches never freeze the page. */
-export async function generateProposalsAsync(courses,{maxNodes=30000,maxResults=1500,onProgress=()=>{}}={}){
+export async function generateProposalsAsync(courses,{maxNodes=30000,maxResults=1500,earliest='',latest='',onProgress=()=>{}}={}){
  if(!Array.isArray(courses)||!courses.length)return {proposals:[],reason:'empty',limited:false};
  const codes=courses.map(course=>course.course_code);
  if(codes.some(code=>!/^[A-Z]{2,10}\d{2,4}[A-Z]?$/.test(code))||new Set(codes).size!==codes.length)return {proposals:[],reason:'course_codes',limited:false};
  const available=courses.map((course,index)=>({course,index,sections:course.sections.filter(section=>section.selected&&validMeetings(section.meetings))}));
  if(available.some(item=>!item.sections.length))return {proposals:[],reason:'missing_sections',limited:false};
+ for(const item of available){item.sections=item.sections.filter(section=>fits(section,earliest,latest));if(!item.sections.length)return {proposals:[],reason:'time_window',course:item.course.course_code,limited:false};}
  available.sort((a,b)=>a.sections.length-b.sections.length);
  let visited=0,limited=false,lastYield=0;const combos=[];
  const yieldToUI=()=>new Promise(resolve=>setTimeout(resolve,0));

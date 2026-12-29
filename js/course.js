@@ -7,7 +7,7 @@ import{readSchedule,formatClassTime}from'./student-pulse.js?v=61.2.0';
 import{readStudentTasks}from'./student-tasks-data.js?v=63.0.0';
 import{ACADEMIC_EVENTS}from'./academic-calendar-data.js';
 import{courseDeadlines,nextExamWindow,daysUntil,countdownLabel,addExamHref}from'./course-deadlines.js?v=1.0.0';
-await enforceUonMaintenance();watchUonMaintenance();installErrorCapture();
+enforceUonMaintenance();watchUonMaintenance();installErrorCapture();
 
 const code=normalizeCourseCode(new URLSearchParams(location.search).get('code'));
 if(!code)location.replace('courses.html');

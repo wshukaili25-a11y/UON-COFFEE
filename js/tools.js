@@ -3,7 +3,7 @@ import {bootUnifiedTools} from './tool-registry-v44.js?v=44.0.0';
 import {bootPlatformExperience} from './platform-experience-v44.js?v=44.0.0';
 
 setupNav();
-await enforceUonMaintenance();
+enforceUonMaintenance();
 watchUonMaintenance();
 await bootUnifiedTools();
 bootPlatformExperience();
