@@ -11,3 +11,20 @@
 .sum-chip[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
 .sum-empty [data-request-file]{margin-top:8px}
 @media(max-width:640px){.sum-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.sum-chips::-webkit-scrollbar{display:none}.sum-chip{flex:0 0 auto}}
+
+/* Phones: files first. A short title, then search, filters in one row, then results. */
+@media(max-width:620px){
+ body[data-uon-page="summaries"] .summaries-hero{padding:10px 0 0}
+ body[data-uon-page="summaries"] :is(.summaries-kicker,.summaries-hero>p){display:none}
+ body[data-uon-page="summaries"] .summaries-hero h1{margin:0 0 10px;font-size:22px!important;text-align:start}
+ body[data-uon-page="summaries"] .sum-toolbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 8px;padding:0;border:0;background:transparent;box-shadow:none}
+ body[data-uon-page="summaries"] .sum-toolbar input{grid-column:1/-1}
+ body[data-uon-page="summaries"] .sum-toolbar select{grid-column:span 2;min-width:0;padding:8px!important;font-size:13px;text-overflow:ellipsis}
+ body[data-uon-page="summaries"] #openForm{grid-column:span 4}
+ body[data-uon-page="summaries"] #clearFilters{grid-column:span 2}
+ body[data-uon-page="summaries"] .sum-toolbar .btn{min-height:44px;margin:0;font-size:13px}
+ body[data-uon-page="summaries"] .sum-saved-bar{margin:6px 0}
+ body[data-uon-page="summaries"] .sum-saved-bar>span{display:none}
+ body[data-uon-page="summaries"] .sum-saved-bar .btn{min-height:44px;font-size:13px}
+ body[data-uon-page="summaries"] .sum-grid{padding-top:6px}
+}

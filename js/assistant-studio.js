@@ -49,4 +49,9 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Tab'&&wasOpen){const items=[...drawer.querySelectorAll('button,a,[tabindex="0"]')].filter(x=>!x.disabled);const first=items[0],last=items.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}
  if(event.key==='/'&&!wasOpen&&!event.target.closest('input,textarea,[contenteditable]')){event.preventDefault();input.focus()}
 });
-motion();translate();
+// Follow the same light/dark choice as the rest of the site.
+let dark=localStorage.getItem('uon_theme')==='dark';
+function theme(){document.documentElement.dataset.theme=dark?'dark':'light';const button=$('#studioTheme');button.textContent=dark?'☀':'☾';button.setAttribute('aria-label',dark?tr('الوضع الفاتح','Light mode'):tr('الوضع الداكن','Dark mode'))}
+$('#studioTheme').addEventListener('click',()=>{dark=!dark;localStorage.setItem('uon_theme',dark?'dark':'light');localStorage.setItem('uonhub_theme',dark?'dark':'light');theme()});
+$('#studioLanguage').addEventListener('click',theme);
+motion();translate();theme();
