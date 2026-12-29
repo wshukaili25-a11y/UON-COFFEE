@@ -5,7 +5,7 @@ import { readSSE } from './stream.mjs';
 import { PERSONA, learningRow } from './learning.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.110.8';
 
-import { conversationHistory, retrievalQuestion, rankStaff, isCasual, intent, resolveStaff, staffFollowup, selectionIndex, staffCard, publicField, relevantContext, staffLookupMode, greetingReply, serviceTopic, cleanAnswerLinks, calendarContext, stripOpening } from './conversation.mjs';
+import { conversationHistory, retrievalQuestion, rankStaff, isCasual, intent, resolveStaff, staffFollowup, selectionIndex, staffCard, publicField, relevantContext, staffLookupMode, greetingReply, serviceTopic, cleanAnswerLinks, calendarContext, stripOpening, cardSources } from './conversation.mjs';
 import { placementSources, hubSources, directServiceAnswer } from './services.mjs';
 import { hubIntent, resolveCourse, resolveProgram, summariesAnswer, groupsAnswer, planAnswer, courseAnswer, searchTerm, codeKey, SITE } from './hubdata.mjs';
 
@@ -202,7 +202,7 @@ async function gemini(q:string,lang:string,history:any[],searchQ:string,onDelta?
   if(route==='people'&&!ctx.some((x:any)=>/موظف|staff|دكتور/.test(x.type+' '+x.title)))return plainAnswer(lang==='en'?'I could not match that name in the directory. What is the full name or department?':'ما قدرت أطابق الاسم في الدليل. عطيني الاسم الكامل أو القسم، وببحث عنه بدقة.','staff_clarification');
   const unavailable=()=>{
     const answer=lang==='en'?'The answer service is temporarily unavailable. Please try again shortly.':'خدمة الرد متعذّرة مؤقتًا. جرّب مرة ثانية بعد شوي.';
-    const sources=ctx.filter((x:any)=>x.url).slice(0,4);
+    const sources=cardSources(ctx);
     const links=sources.map((x:any)=>({type:x.type,title:x.title,url:x.url,official:x.official}));
     return {...plainAnswer(answer+(sources.length?(lang==='en'?' You can still open the retrieved sources below.':' تقدر تراجع المصادر اللي حصلتها لك أدناه.'):''),route==='chat'?'chat':'temporarily_unavailable',links),source_cards:sources.map((x:any)=>({title:x.title,description:x.description?.slice(0,500)||'',url:x.url,type:x.type,official:x.official,live:Boolean(x.live),cached:Boolean(x.cached),checked_at:x.checked_at})),retryable:true};
   };
@@ -217,8 +217,9 @@ async function gemini(q:string,lang:string,history:any[],searchQ:string,onDelta?
   if(signal?.aborted)throw Error('request_cancelled');
   if(!attempt.ok){if(onDelta)onDelta('');return unavailable();}
   await background(markSuccess(used));
-  const links=ctx.filter((x:any)=>x.url).slice(0,4).map((x:any)=>({type:x.official?(lang==='en'?'Official source':'مصدر رسمي'):x.type,title:x.title,url:x.url,official:x.official}));
-  return{answer:stripOpening(cleanAnswerLinks(attempt.text),q),links,source_cards:ctx.filter((x:any)=>x.url).slice(0,4).map((x:any)=>({live:Boolean(x.live),cached:Boolean(x.cached),checked_at:x.checked_at,title:x.title,description:x.description.slice(0,500),url:x.url,type:x.type,official:x.official})),actions:[],suggestions:[],visual_guide:null,grounded:ctx.length>0,confidence:ctx.length?.85:.5,sources_count:ctx.length,mode:ctx.length?route:'chat',used_model:true,ai_provider:'google_gemini',ai_model:used,ai_model_version:attempt.modelVersion||undefined,connectors:{gemini:{used:true,provider:'Google Gemini',model:used,fallback,discovery:state.source}}};
+  const cards=cardSources(ctx);
+  const links=cards.map((x:any)=>({type:x.official?(lang==='en'?'Official source':'مصدر رسمي'):x.type,title:x.title,url:x.url,official:x.official}));
+  return{answer:stripOpening(cleanAnswerLinks(attempt.text),q),links,source_cards:cards.map((x:any)=>({live:Boolean(x.live),cached:Boolean(x.cached),checked_at:x.checked_at,title:x.title,description:x.description.slice(0,500),url:x.url,type:x.type,official:x.official})),actions:[],suggestions:[],visual_guide:null,grounded:ctx.length>0,confidence:ctx.length?.85:.5,sources_count:ctx.length,mode:ctx.length?route:'chat',used_model:true,ai_provider:'google_gemini',ai_model:used,ai_model_version:attempt.modelVersion||undefined,connectors:{gemini:{used:true,provider:'Google Gemini',model:used,fallback,discovery:state.source}}};
 }
 async function conversation(body:any,q:string){
   if(!uuid(body.session_id)||!uuid(body.client_token))return null;
