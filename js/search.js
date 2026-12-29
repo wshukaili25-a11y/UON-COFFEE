@@ -1,5 +1,5 @@
 import{rpc,$,esc,debounce,enforceUonMaintenance,watchUonMaintenance,trackEvent}from'./core.js';
-await enforceUonMaintenance();watchUonMaintenance();
+enforceUonMaintenance();watchUonMaintenance();
 
 const input=$('#globalSearch'),results=$('#searchResults'),meta=$('#searchMeta'),filters=$('#searchFilters');
 const lang=()=>localStorage.getItem('uon_language')==='en'?'en':'ar';

@@ -66,7 +66,7 @@ test('name, email, clock and png helpers',()=>{
 
 test('dialog has no preview or sample name',async()=>{
  const src=(await import('node:fs')).readFileSync(new URL('../js/summary-email.js',import.meta.url),'utf8');
- const mod=await import('data:text/javascript,'+encodeURIComponent(src.replace(/^import.*?;\n/,'const esc=s=>s;\n')));
+ const mod=await import('data:text/javascript,'+encodeURIComponent(src.replace(/^import.*?;\r?\n/,'const esc=s=>s;\n')));
  assert.equal(mod.greeting('  محمد  '),'هلا محمد 👋');assert.equal(mod.greeting(''),'هلا … 👋');
  assert.doesNotMatch(src,/ue-preview|عبدالرحمن/);
 });

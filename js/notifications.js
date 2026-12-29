@@ -1,7 +1,7 @@
 import {fillCollege,$,$$,toast,enforceUonMaintenance,watchUonMaintenance,trackEvent} from './core.js';
 import {runStudentPulse} from './student-pulse.js?v=61.1.0';
 
-await enforceUonMaintenance();watchUonMaintenance();
+enforceUonMaintenance();watchUonMaintenance();
 fillCollege($('#notifyCollege'),{other:true});
 let saved={};try{saved=JSON.parse(localStorage.getItem('uon_notification_preferences')||'{}')}catch{}
 $('#notifyCollege').value=saved.college||'';

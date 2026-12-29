@@ -51,11 +51,19 @@ test('malformed existing profiles are never replaced by a generated profile',()=
 });
 test('parser transport propagates cancellation and never changes global fetch',async()=>{
  const original=globalThis.fetch,controller=new AbortController();
- const pending=fetchScheduleParser({images:[]},{signal:controller.signal,fetcher:async(url,init)=>{assert.equal(url,'/api/schedule-parser');return new Promise((_,reject)=>init.signal.addEventListener('abort',()=>reject(new DOMException('cancelled','AbortError')),{once:true}));}});
+ const pending=fetchScheduleParser({images:[]},{signal:controller.signal,fetcher:async(url,init)=>{assert.match(url,/\/functions\/v1\/uon-schedule-image-parser$/);return new Promise((_,reject)=>init.signal.addEventListener('abort',()=>reject(new DOMException('cancelled','AbortError')),{once:true}));}});
  controller.abort();await assert.rejects(pending,{name:'AbortError'});assert.equal(globalThis.fetch,original);
 });
 test('non-JSON gateway errors and malformed success responses are actionable',async()=>{
  await assert.rejects(fetchScheduleParser({}, {fetcher:async()=>new Response('large',{status:413})}),/images_too_large/);
  await assert.rejects(fetchScheduleParser({}, {fetcher:async()=>Response.json({})}),/invalid_parser_response/);
  const payload={courses:[],term:'2026-Fall'};assert.deepEqual(await fetchScheduleParser({}, {fetcher:async()=>Response.json(payload)}),payload);
+});
+
+test('the time window drops sections outside it and names a course left with none',()=>{
+ const courses=[course('QA101',[[meeting('08:00','09:00')],[meeting('10:00','11:00')]])];
+ const inside=generateProposals(courses,{earliest:'09:00'});
+ assert.ok(inside.proposals.length);assert.ok(inside.proposals.every(p=>p.rows.every(r=>r.start>='09:00')));
+ const none=generateProposals(courses,{latest:'08:30'});
+ assert.equal(none.reason,'time_window');assert.equal(none.course,'QA101');
 });

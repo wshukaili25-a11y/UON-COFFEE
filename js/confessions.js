@@ -1,5 +1,5 @@
 import{setupNav,enforceUonMaintenance,watchUonMaintenance,$,rpc,submitPending,notifyPending,toast,esc,colleges,get,trackEvent}from'./core.js';
-setupNav();await enforceUonMaintenance();watchUonMaintenance();
+setupNav();enforceUonMaintenance();watchUonMaintenance();
 
 const SESSION_KEY='uon_confession_session_v1';
 let sessionId=localStorage.getItem(SESSION_KEY);

@@ -1,6 +1,6 @@
 import { setupNav,enforceUonMaintenance,watchUonMaintenance,$,get,notifyPending,toast,fillCollege,esc,openModal,closeModal,rpc } from './core.js';
 import{courseHref}from'./student-workspace.js?v=68.0.0';
-setupNav(); await enforceUonMaintenance(); watchUonMaintenance();
+setupNav(); enforceUonMaintenance(); watchUonMaintenance();
 
 const LANG_KEY='uon_language',LEGACY_LANG_KEY='uon_hub_lang';
 const language=()=>localStorage.getItem(LANG_KEY)==='en'||(localStorage.getItem(LANG_KEY)!=='ar'&&localStorage.getItem(LEGACY_LANG_KEY)==='en')?'en':'ar';

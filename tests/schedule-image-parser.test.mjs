@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {stripTypeScriptTypes} from 'node:module';
-const src=stripTypeScriptTypes(fs.readFileSync(new URL('../supabase/functions/uon-schedule-image-parser/index.ts',import.meta.url),'utf8').replace(/^import .*;\n/,''));
+const src=stripTypeScriptTypes(fs.readFileSync(new URL('../supabase/functions/uon-schedule-image-parser/index.ts',import.meta.url),'utf8').replace(/^import .*;\r?\n/,''));
 const course={courses:[{course_code:'TEST101',sections:[{section_no:'1',meetings:[{day:'Sun',start:'09:00 AM',end:'09:50 AM'}]}]}]};
 async function run(responses,{origin='https://uonhub.space',key='public',images=1}={}){
  let handler,active=0,maxActive=0;const calls=[],writes=[];
