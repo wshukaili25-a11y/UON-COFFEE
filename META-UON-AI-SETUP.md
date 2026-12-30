@@ -62,6 +62,18 @@ The existing `UON_AI_HANDOFF_SECRET` is reused for supervisor handoff and must r
 
 The webhook reads `phone_number_id` from incoming WhatsApp events, so no phone number ID secret is required for normal inbound replies.
 
+## Admin commands over WhatsApp
+
+Set `WHATSAPP_ADMIN_NUMBERS` to the admins' numbers with country code, separated by commas. Without it nobody is an admin.
+
+From a listed number, send one of these to the connected number. Anything else is answered by UON AI as usual.
+
+- `اوامر` — list the commands
+- `احصائيات` — open questions, pending knowledge, students waiting for a person
+- `اسئلة` — unanswered questions, each with a 6 character code
+- `جواب CODE https://www.unizwa.edu.om/... answer text` — save an approved answer (20 characters or more)
+- `تجاهل CODE` — ignore a question
+
 ## Implemented behavior
 
 - Verifies Meta webhook challenges.

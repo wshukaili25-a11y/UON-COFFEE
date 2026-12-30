@@ -1,5 +1,6 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.110.8';
+import { isAdmin, parseAdminCommand, runAdminCommand } from './admin.mjs';
 
 declare const Deno: any;
 declare const EdgeRuntime: any;
@@ -14,6 +15,7 @@ const IG_ACCOUNT_ID = Deno.env.get('INSTAGRAM_ACCOUNT_ID') || '';
 const GRAPH_VERSION = Deno.env.get('META_GRAPH_VERSION') || 'v26.0';
 const IG_GRAPH_BASE = (Deno.env.get('INSTAGRAM_GRAPH_BASE') || 'https://graph.instagram.com').replace(/\/+$/,'');
 const HANDOFF_SECRET = Deno.env.get('UON_AI_HANDOFF_SECRET') || '';
+const ADMIN_NUMBERS = Deno.env.get('WHATSAPP_ADMIN_NUMBERS') || '';
 const AI_URL = SUPABASE_URL + '/functions/v1/uon-ai-chat-v64';
 const HANDOFF_URL = SUPABASE_URL + '/functions/v1/uon-ai-handoff';
 const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession:false, autoRefreshToken:false } });
@@ -151,6 +153,11 @@ async function handleMessage(channel:'instagram'|'whatsapp',sender:string,eventI
     if(!text){
       await send('أرسل سؤالك كنص حاليًا، وبرد عليك UON AI 🤖');
       await finishEvent(channel,eventId,'ignored'); return;
+    }
+    const command=channel==='whatsapp'&&isAdmin(sender,ADMIN_NUMBERS)?parseAdminCommand(text):null;
+    if(command){
+      await send(await runAdminCommand(db,command));
+      await finishEvent(channel,eventId,'processed'); return;
     }
     if(handoffIntent(text)){
       await ensureHumanThread(channel,sender,text);
