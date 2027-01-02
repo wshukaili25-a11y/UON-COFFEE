@@ -5,7 +5,7 @@ import { readSSE } from './stream.mjs';
 import { PERSONA, learningRow } from './learning.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.110.8';
 
-import { conversationHistory, retrievalQuestion, rankStaff, isCasual, intent, resolveStaff, staffFollowup, selectionIndex, staffCard, publicField, relevantContext, staffLookupMode, greetingReply, serviceTopic, cleanAnswerLinks, calendarContext, stripOpening, cardSources, searchText, endedPeriodAnswer } from './conversation.mjs';
+import { conversationHistory, retrievalQuestion, rankStaff, isCasual, intent, resolveStaff, staffFollowup, selectionIndex, staffCard, publicField, relevantContext, staffLookupMode, greetingReply, serviceTopic, cleanAnswerLinks, calendarContext, stripOpening, cardSources, searchText, endedPeriodAnswer, directCalendarAnswer, asksForDate } from './conversation.mjs';
 import { placementSources, hubSources, directServiceAnswer } from './services.mjs';
 import { hubIntent, resolveCourse, resolveProgram, summariesAnswer, groupsAnswer, planAnswer, courseAnswer, searchTerm, codeKey, SITE } from './hubdata.mjs';
 
@@ -189,6 +189,15 @@ async function gemini(q:string,lang:string,history:any[],searchQ:string,onDelta?
   if(route==='gpa'||route==='plan')return null;
   const programmeRequest=programmeFacet(q)&&/تخصص|برنامج|program|major/i.test(searchQ);
   // For explicit table facts, fetch the official page before unrelated DB searches.
+  if(asksForDate(searchQ)&&!programmeRequest){
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Muscat',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const{data,error}=await db.from('academic_calendar_events').select('title,event_type,start_date,end_date').eq('active',true).gte('start_date',new Date(Date.now()-60*86400000).toISOString().slice(0,10)).order('start_date').limit(100);
+    const answer=error?null:directCalendarAnswer(searchQ,data||[],lang,today);
+    if(answer){
+      const link={type:'تقويم UON Hub',title:lang==='en'?'Academic calendar':'التقويم الأكاديمي',url:'https://uonhub.space/academic-calendar.html',official:false};
+      return plainAnswer(answer,'calendar',[link],true);
+    }
+  }
   let ctx=programmeRequest?relevantContext(searchQ,await liveUniversitySearch(searchQ,signal,officialPageCache)).slice(0,4):[];
   if(!ctx.length&&route!=='chat')ctx=await context(searchQ);
   if(!ctx.length&&!programmeRequest&&/رسوم|تخصص|برنامج|قبول|لائحه|لائحة|جامعه|جامعة|tuition|program|admission|university/i.test(searchQ)){
