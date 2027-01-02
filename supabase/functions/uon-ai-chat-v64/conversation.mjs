@@ -224,6 +224,40 @@ export function calendarContext(question, events, today) {
   }));
 }
 
+export function asksForDate(question) {
+  return /متي|موعد|مواعيد|تاريخ|\bwhen\b|\bdates?\b/.test(normalize(question));
+}
+
+// "When is ..." questions are answered from the calendar rows themselves, so a
+// published date never depends on the model finding it. Anything that does not
+// name a calendar subject, or has no upcoming row, is left to the normal route.
+export function directCalendarAnswer(question, events, lang, today) {
+  const q=normalize(question);
+  if(!asksForDate(q) || ['people','gpa','plan'].includes(intent(q)) || serviceTopic(q))return null;
+  // Past years and single courses need more than the general calendar.
+  if(/الماضي|السابق|past|previous|\b[a-z]{3,10}\s*\d{3}/.test(q))return null;
+  const subjects=[
+    [/حذف|اضافه|add.{0,5}drop/, e=>/حذف/.test(e.name)],
+    [/انسحاب|withdraw/, e=>/انسحاب/.test(e.name)],
+    [/تسجيل|registration/, e=>e.event_type==='registration' && !/حذف/.test(e.name)],
+    [/اختبار|امتحان|exam|midterm|finals/, e=>e.event_type==='exam' && (/نهاي|final/.test(q)?/نهاي/.test(e.name):/نصفي|midterm|اول|first|ثاني|second/.test(q)?!/نهاي/.test(e.name)&&(/اول|first/.test(q)?/الاختبار الاول/.test(e.name):/ثاني|second/.test(q)?/الاختبار الثاني/.test(e.name):true):true)],
+    [/اجازه|عيد|break|holiday/, e=>/اجازه/.test(e.name)],
+    [/(اخر|نهايه|last|end).{0,20}(دراسه|الدراسه|فصل|classes|semester)/, e=>/اخر يوم للدراسه/.test(e.name)],
+    [/(بدايه|بدا|تبدا|يبدا|بدء|start|begin).{0,20}(دراسه|الدراسه|فصل|الترم|دوام|classes|semester|term)|(دراسه|الدراسه|الفصل|الترم|الدوام).{0,25}(تبدا|يبدا)|(classes|semester|term).{0,20}(start|begin)/, e=>/بدايه الدراسه/.test(e.name)],
+  ];
+  const subject=subjects.find(([asked])=>asked.test(q));
+  if(!subject)return null;
+  const term=/ربيع|spring/.test(q)?'ربيع':/صيف|summer/.test(q)?'صيف':/خريف|fall|autumn/.test(q)?'خريف':null;
+  const last=e=>e.end_date||e.start_date;
+  const rows=events.map(e=>({...e,name:normalize(e.title)}))
+    .filter(e=>last(e)>=today && subject[1](e) && (!term || e.name.includes(term)))
+    .sort((a,b)=>String(a.start_date).localeCompare(String(b.start_date))).slice(0,4);
+  if(!rows.length)return null;
+  const day=value=>new Intl.DateTimeFormat(lang==='en'?'en-GB':'ar-OM-u-nu-latn',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${value}T00:00:00Z`));
+  const lines=rows.map(e=>`• ${e.title}: ${e.start_date===last(e)?day(e.start_date):`${day(e.start_date)} – ${day(last(e))}`}`);
+  return `${lang==='en'?'From the UON Hub calendar:':'من تقويم UON Hub:'}\n${lines.join('\n')}\n\n${lang==='en'?'Check the university official calendar to confirm.':'للتأكيد راجع التقويم الرسمي للجامعة.'}`;
+}
+
 // The model tends to drop an ended period and say it could not check, so this
 // answer is written here from the calendar row itself.
 export function endedPeriodAnswer(context, lang){
