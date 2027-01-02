@@ -1,7 +1,7 @@
 // Story image (1080×1920) in UON Hub colours, shared straight to Instagram/WhatsApp
 // stories through the Web Share API, or downloaded where sharing files isn't supported.
 const W = 1080, H = 1920, GREEN = '#0B3B2C', GREEN2 = '#0F5A41', GOLD = '#CFA038', GOLD2 = '#E4C77E', INK = '#F5F1E6', MUTED = '#B9C7BF';
-const FONT = 'Tajawal, system-ui, sans-serif';
+const FONT = 'Readex Pro, system-ui, sans-serif';
 
 function loadImage(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 function round(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }

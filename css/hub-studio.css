@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap');
 /* UON Hub Studio — experimental site-wide design system. */
 html[data-hub-studio]{
  --studio-bg:#f5f5f2;--studio-panel:#fff;--studio-wash:#e7f1ec;--studio-ink:#17191a;--studio-muted:#5c6166;--studio-line:#e5e5e0;--studio-accent:#0b6b43;--studio-soft:#0b6b43;--studio-shadow:none;
@@ -21,7 +21,7 @@ html[data-hub-studio] body,html[data-hub-studio]{
  --uon-admin-bg:var(--studio-bg); --uon-admin-surface:var(--studio-panel); --uon-admin-surface2:var(--studio-wash); --uon-admin-surface-2:var(--studio-wash); --uon-admin-surface-3:var(--studio-wash); --uon-admin-card:var(--studio-panel); --uon-admin-card2:var(--studio-wash); --uon-admin-card-2:var(--studio-wash); --uon-admin-panel:var(--studio-panel); --uon-admin-text:var(--studio-ink); --uon-admin-muted:var(--studio-muted); --uon-admin-line:var(--studio-line); --uon-admin-border:var(--studio-line); --uon-admin-primary:var(--studio-accent); --uon-admin-secondary:var(--studio-accent); --uon-admin-green:var(--studio-accent); --uon-admin-green-2:var(--studio-accent); --uon-admin-green-soft:var(--studio-soft); --uon-admin-soft:var(--studio-soft); --uon-admin-mint:var(--studio-soft); --uon-admin-accent:var(--studio-accent); --uon-admin-shadow:var(--studio-shadow);
 }
 
-html[data-hub-studio] body{background:var(--studio-bg)!important;color:var(--studio-ink)!important;font-family:Almarai,system-ui,sans-serif;line-height:1.65}
+html[data-hub-studio] body{background:var(--studio-bg)!important;color:var(--studio-ink)!important;font-family:Readex Pro,system-ui,sans-serif;line-height:1.65}
 html[data-hub-studio] body :is(.site-header,.v176-nav,.uon-rd-header){background:var(--studio-bg)!important;border-color:var(--studio-line)!important;box-shadow:none!important}
 html[data-hub-studio] body :is(.v176-nav,.uon-rd-nav){min-height:78px;gap:18px}
 html[data-hub-studio] body :is(.v176-brand,.uon-rd-brand){color:var(--studio-ink)!important;letter-spacing:.015em}
@@ -172,7 +172,7 @@ html[data-hub-studio] main:not(.uon-rd-home):not(:has(> .hub-home-link))::before
 @media(min-width:701px){html[data-hub-studio] main:not(.uon-rd-home):not(:has(> .hub-home-link))::before{height:66px}}
 
 /* Calm app layer: one typeface, app header and a bottom bar on phones. */
-html[data-hub-studio] body,html[data-hub-studio] body *:not(code):not(pre):not(kbd){font-family:Almarai,system-ui,sans-serif!important}
+html[data-hub-studio] body,html[data-hub-studio] body *:not(code):not(pre):not(kbd){font-family:Readex Pro,system-ui,sans-serif!important}
 html[data-hub-studio] body h1{font-size:clamp(24px,5.5vw,34px)!important;line-height:1.5!important;letter-spacing:0!important}
 html[data-hub-studio] body h2{letter-spacing:0!important}
 html[data-hub-studio] body :is(.uon-rd-logo,.site-header .v176-brand>span){display:none!important}

@@ -17,7 +17,7 @@ function scoreImage(time, hints) {
   ctx.fillStyle = '#0e3b28'; ctx.fillRect(0, 0, 1080, 1080);
   ctx.fillStyle = '#f0a020'; ctx.fillRect(0, 0, 1080, 18);
   ctx.textAlign = 'center'; ctx.direction = english() ? 'ltr' : 'rtl';
-  const line = (text, y, size, color = '#fff') => { ctx.font = `800 ${size}px Tajawal, sans-serif`; ctx.fillStyle = color; ctx.fillText(text, 540, y, 980); };
+  const line = (text, y, size, color = '#fff') => { ctx.font = `800 ${size}px Readex Pro, sans-serif`; ctx.fillStyle = color; ctx.fillText(text, 540, y, 980); };
   line(t('🎯 تحدي الحرم', '🎯 Campus challenge'), 210, 80);
   line(t('جامعة نزوى', 'University of Nizwa'), 310, 54, '#b9d8c8');
   line(formatTime(time), 620, 250, '#f0a020');

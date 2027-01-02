@@ -112,7 +112,7 @@ function gate(scene, [x, y]) {
   const name = canvasTexture(1024, 160, (ctx, w, h) => {
     ctx.fillStyle = '#e9dbb4'; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#146b45'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-    ctx.font = '800 112px Tajawal, serif'; ctx.fillText('جامعة نزوى', w / 2, h / 2 + 6);
+    ctx.font = '800 112px Readex Pro, serif'; ctx.fillText('جامعة نزوى', w / 2, h / 2 + 6);
   });
   name.wrapS = name.wrapT = THREE.ClampToEdgeWrapping;
   for (const face of [-1, 1]) add(new THREE.PlaneGeometry(11, 1.72), new THREE.MeshLambertMaterial({ map: name }), 0, 7.85, face * .73).rotation.y = face < 0 ? Math.PI : 0;
@@ -202,11 +202,11 @@ export function ribbon(pts, width, height, material) {
 
 function sign(text) {
   const measure = document.createElement('canvas').getContext('2d');
-  measure.font = '700 44px Tajawal, sans-serif';
+  measure.font = '700 44px Readex Pro, sans-serif';
   const width = Math.ceil(measure.measureText(text).width) + 44;
   const texture = canvasTexture(width, 76, ctx => {
     ctx.fillStyle = 'rgba(14,59,40,.92)'; ctx.beginPath(); ctx.roundRect(0, 0, width, 76, 18); ctx.fill();
-    ctx.font = '700 44px Tajawal, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.font = '700 44px Readex Pro, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
     ctx.fillStyle = '#fff'; ctx.fillText(text, width / 2, 40);
   });
   texture.wrapS = texture.wrapT = THREE.ClampToEdgeWrapping;

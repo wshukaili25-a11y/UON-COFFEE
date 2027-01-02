@@ -30,7 +30,7 @@ body[data-uon-page] .course-toolbar :is(input,select){background:var(--cw-bg);co
  .has-student-dock{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  .uon-student-dock{display:flex;position:fixed;inset:auto 0 0;z-index:90;justify-content:space-around;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#f6faf7;border-top:1px solid #cbded0;box-shadow:0 -8px 24px #0000000a}
  html[data-theme="dark"] .uon-student-dock{background:#0b1911;border-color:#294030}
- .uon-student-dock a{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border-radius:12px;color:#43634f;text-decoration:none;font:700 12px Tajawal,system-ui,sans-serif}
+ .uon-student-dock a{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border-radius:12px;color:#43634f;text-decoration:none;font:700 12px Readex Pro,system-ui,sans-serif}
  html[data-theme="dark"] .uon-student-dock a{color:#aec5b6}
  .uon-student-dock a[aria-current="page"]{color:#087844;background:#168e5014}
  html[data-theme="dark"] .uon-student-dock a[aria-current="page"]{color:#8ce8b2;background:#168e5020}

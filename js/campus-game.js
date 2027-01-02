@@ -269,7 +269,7 @@ async function start() {
     return;
   }
   grid = buildGrid(map); view = bounds({ buildings: map.buildings, areas: [], paths: [] }, 25); list = places(map);
-  await document.fonts.load('700 44px Tajawal').catch(() => {});
+  await document.fonts.load('700 44px Readex Pro').catch(() => {});
 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

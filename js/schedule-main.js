@@ -439,10 +439,10 @@ async function buildScheduleImageBlob(){
   context.direction='rtl';
   context.textAlign='right';
   context.fillStyle='#f7f9ff';
-  context.font='900 52px Tajawal, sans-serif';
+  context.font='900 52px Readex Pro, sans-serif';
   context.fillText(t('الجدول الدراسي','Study Schedule'),width-margin,72);
   context.fillStyle='#9aa8c7';
-  context.font='500 24px Tajawal, sans-serif';
+  context.font='500 24px Readex Pro, sans-serif';
   context.fillText(`UON Hub • ${countLabel()}`,width-margin,112);
 
   grouped.forEach((group,index)=>{
@@ -456,7 +456,7 @@ async function buildScheduleImageBlob(){
    context.lineWidth=2;
    context.stroke();
    context.fillStyle='#f7f9ff';
-   context.font='800 28px Tajawal, sans-serif';
+   context.font='800 28px Readex Pro, sans-serif';
    context.textAlign='center';
    context.fillText(dayNames[days[index]][language()],x+columnWidth/2,y+47);
 
@@ -476,20 +476,20 @@ async function buildScheduleImageBlob(){
     context.textAlign='right';
     context.direction='rtl';
     context.fillStyle='#f7f9ff';
-    context.font='800 24px Tajawal, sans-serif';
+    context.font='800 24px Readex Pro, sans-serif';
     context.fillText(fitText(context,item.course,cardWidth-38),cardX+cardWidth-20,cardY+32);
     context.fillStyle='#c8d3e9';
-    context.font='700 19px Tajawal, sans-serif';
+    context.font='700 19px Readex Pro, sans-serif';
     context.fillText(`${formatTime(parseTime(item.start))} – ${formatTime(parseTime(item.end))}`,cardX+cardWidth-20,cardY+61);
     context.fillStyle='#9aa8c7';
-    context.font='500 17px Tajawal, sans-serif';
+    context.font='500 17px Readex Pro, sans-serif';
     const details=[typeNames[item.type][language()],item.room?`${t('القاعة','Room')}: ${item.room}`:'',item.teacher||''].filter(Boolean).join(' • ');
     context.fillText(fitText(context,details,cardWidth-38),cardX+cardWidth-20,cardY+92);
    });
 
    if(!group.length){
     context.fillStyle='#9aa8c7';
-    context.font='500 22px Tajawal, sans-serif';
+    context.font='500 22px Readex Pro, sans-serif';
     context.textAlign='center';
     context.fillText(t('فارغ','Empty'),x+columnWidth/2,y+130);
    }
@@ -497,7 +497,7 @@ async function buildScheduleImageBlob(){
 
   context.textAlign='right';
   context.fillStyle='#64748b';
-  context.font='500 18px Tajawal, sans-serif';
+  context.font='500 18px Readex Pro, sans-serif';
   context.fillText(t('تم إنشاء الجدول بواسطة UON Hub','Created with UON Hub'),width-margin,height-28);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png',1));
   if(!blob)throw new Error('image_export_failed');

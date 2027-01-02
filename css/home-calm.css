@@ -3,7 +3,7 @@
 html[data-theme="dark"]{--c-bg:#0F1112;--c-card:#1A1D1F;--c-line:#2A2E31;--c-text:#F1F2F2;--c-muted:#A2A8AD;--c-accent:#8BD9AE;--c-tint:#1B2E24;--c-fill:#0B6B43;--c-warn:#33290F;--c-warn-text:#FFD98C}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--c-bg);color:var(--c-text);font-family:'Almarai',system-ui,sans-serif;line-height:1.6;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--c-bg);color:var(--c-text);font-family:'Readex Pro',system-ui,sans-serif;line-height:1.6;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 html.maintenance-check body{visibility:hidden}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}

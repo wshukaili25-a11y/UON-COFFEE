@@ -15,7 +15,7 @@ function saveContact(name,email){try{localStorage.setItem(CONTACT_KEY,JSON.strin
 
 const STYLE=`#uonEmailDialog{width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid rgba(207,160,56,.45);border-radius:22px;padding:0;background:#fff;color:#163a2a;color-scheme:light;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 #uonEmailDialog::backdrop{background:rgba(3,15,10,.62)}
-#uonEmailDialog form{padding:22px;display:grid;gap:12px;font-family:Tajawal,system-ui,sans-serif}
+#uonEmailDialog form{padding:22px;display:grid;gap:12px;font-family:Readex Pro,system-ui,sans-serif}
 #uonEmailDialog .ue-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #uonEmailDialog h2{margin:0;font-size:20px}#uonEmailDialog .ue-sub{margin:2px 0 0;opacity:.75;font-size:14px}
 #uonEmailDialog .ue-close{border:0;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer;padding:2px 6px}
