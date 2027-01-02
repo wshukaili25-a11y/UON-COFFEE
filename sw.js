@@ -7,7 +7,7 @@ const OFFLINE_URL = '/offline.html';
 
 const PRECACHE = [
   '/js/course-integrations.js','/js/summary-email.js','/js/schedule-email.js',
-  '/css/hub-studio.css','/css/assistant-studio.css','/css/home-calm.css','/js/hub-studio-boot.js','/js/hub-studio.js','/js/assistant-studio.js','/js/saved-summaries.js','/js/summary-library.js','/js/gpa-draft.js','/js/gpa-target.js',
+  '/css/hub-studio.css','/css/assistant-studio.css','/css/home-calm.css','/css/home-motion.css','/js/home-motion.js','/js/hub-studio-boot.js','/js/hub-studio.js','/js/assistant-studio.js','/js/saved-summaries.js','/js/summary-library.js','/js/gpa-draft.js','/js/gpa-target.js',
   '/js/staff-directory.js',
   '/js/course-practice.js','/js/course-practice-data.js','/css/course-practice.css',
   '/js/schedule-generator.js',
