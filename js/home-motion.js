@@ -54,3 +54,12 @@ function mount(){
 
 if(document.querySelector('.calm-intro'))mount();
 else window.addEventListener('uon:home-ready',mount,{once:true});
+
+// Sections below the fold rise in once as they are reached.
+function reveal(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.hubMotion==='off')return;
+ const seen=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){seen.unobserve(e.target);if(e.boundingClientRect.top>innerHeight*.5)e.target.classList.add('hm-in')}},{threshold:.1});
+ document.querySelectorAll('.calm-block,.calm-lecture').forEach(node=>seen.observe(node));
+}
+if(document.querySelector('.calm-intro'))reveal();
+else window.addEventListener('uon:home-ready',reveal,{once:true});

@@ -4,6 +4,22 @@
  const en=()=>root.lang==='en';
  const PATHS={home:'<path d="m4 11 8-7 8 7v9h-5v-6H9v6H4z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',spark:'<path d="M12 3c.8 4.5 2.5 6.5 7 7.5-4.5 1-6.2 3-7 7.5-.8-4.5-2.5-6.5-7-7.5 4.5-1 6.2-3 7-7.5z"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>'};
  const SHEET=[['courses.html','courses','المقررات','Courses'],['summaries.html','summaries','الملخصات والاختبارات','Summaries & Exams'],['groups.html','groups','المجموعات','Groups'],['gpa.html','gpa','حاسبة المعدل','GPA Calculator'],['ratings.html','ratings','التقييمات','Ratings'],['university-guide.html','university-guide','دليل الجامعة','University Guide'],['tools.html','tools','كل الأدوات','All Tools']];
+ // Page headers share the home banner's look: kicker, title and intro on green with a small moving picture.
+ const ART={summaries:['files',3],courses:['files',3],gpa:['chart',4],schedule:['grid',12],'academic-calendar':['grid',12],tools:['grid',12],groups:['chat',0],ratings:['stars',3],'university-guide':['files',3]};
+ function banner(){
+  if(document.querySelector('.hub-banner'))return;
+  const page=location.pathname.split('/').pop().replace(/\.html$/,'');
+  const spec=ART[page];if(!spec)return;
+  const title=document.querySelector('main :is(.summaries-hero,.gpa-hero,.groups-hero,.calendar-hero,.tools-hero,.guide-hero,.course-center-hero,.page-hero,.schedule-title-block) h1, main .schedule-title-block h1');
+  if(!title)return;
+  const host=title.parentElement;
+  const parts=[...host.children].filter(node=>node===title||node.matches('p,.badge,[class*="kicker"]'));
+  const box=document.createElement('div');box.className='hub-banner';
+  const copy=document.createElement('div');copy.className='hub-banner-copy';
+  const art=document.createElement('span');art.className='hub-art hub-art-'+spec[0];art.setAttribute('aria-hidden','true');
+  art.innerHTML=spec[0]==='chat'?'<i></i><i><i></i><i></i><i></i></i>':'<i></i>'.repeat(spec[1]);
+  host.insertBefore(box,parts[0]);copy.append(...parts);box.append(copy,art);
+ }
  // Phone navigation shared with the home page. Staff pages keep their own.
  function tabBar(){
   if(document.querySelector('.hub-tabs,.calm-tabs'))return;
@@ -38,6 +54,7 @@
    main.tabIndex=-1;document.body.prepend(skip);
   }
   tabBar();
+  banner();
   document.querySelectorAll('.uon-rd-card,.uon-rd-support-card,.gpa-panel,.guide-hero,.groups-hero,.cal-hero,.support-hero,.course-center-hero').forEach(card=>{
    if(card.dataset.hubObserved)return;card.dataset.hubObserved='1';reveal.observe(card);
   });
