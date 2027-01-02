@@ -1,4 +1,4 @@
-// UON Hub Telegram webhook router hotfix v67.0.4.
+// UON Hub Telegram webhook router hotfix v67.0.5 (/announce push broadcast).
 // This wrapper is deployed as the live `telegram-admin-v42` function.
 // It normalizes Telegram's harmless identical-edit 400 response before the
 // pinned router/its helpers can turn it into a user-facing error message.
@@ -45,4 +45,4 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 };
 
 // Pin the known v42 router so the deployed runtime is deterministic.
-await import('https://raw.githubusercontent.com/wshukaili25-a11y/UON-COFFEE/651e6b7df1af2a05d8a935c9fab706fb5da54233/supabase/functions/telegram-admin-v42/index.ts');
+await import('https://raw.githubusercontent.com/wshukaili25-a11y/UON-COFFEE/690f2e451b1f3b24093fa976b049ab680fc392aa/supabase/functions/telegram-admin-v42/index.ts');
