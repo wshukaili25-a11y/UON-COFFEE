@@ -243,7 +243,7 @@ export function directCalendarAnswer(question, events, lang, today) {
     [/اختبار|امتحان|exam|midterm|finals/, e=>e.event_type==='exam' && (/نهاي|final/.test(q)?/نهاي/.test(e.name):/نصفي|midterm|اول|first|ثاني|second/.test(q)?!/نهاي/.test(e.name)&&(/اول|first/.test(q)?/الاختبار الاول/.test(e.name):/ثاني|second/.test(q)?/الاختبار الثاني/.test(e.name):true):true)],
     [/اجازه|عيد|break|holiday/, e=>/اجازه/.test(e.name)],
     [/(اخر|نهايه|last|end).{0,20}(دراسه|الدراسه|فصل|classes|semester)/, e=>/اخر يوم للدراسه/.test(e.name)],
-    [/(بدايه|بدا|تبدا|يبدا|بدء|start|begin).{0,20}(دراسه|الدراسه|فصل|الترم|دوام|classes|semester|term)|(دراسه|الدراسه|الفصل|الترم|الدوام).{0,25}(تبدا|يبدا)/, e=>/بدايه الدراسه/.test(e.name)],
+    [/(بدايه|بدا|تبدا|يبدا|بدء|start|begin).{0,20}(دراسه|الدراسه|فصل|الترم|دوام|classes|semester|term)|(دراسه|الدراسه|الفصل|الترم|الدوام).{0,25}(تبدا|يبدا)|(classes|semester|term).{0,20}(start|begin)/, e=>/بدايه الدراسه/.test(e.name)],
   ];
   const subject=subjects.find(([asked])=>asked.test(q));
   if(!subject)return null;
