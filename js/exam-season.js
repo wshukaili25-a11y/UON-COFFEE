@@ -40,10 +40,10 @@ export function renderExamSeason(node, model, en = false) {
     ? `<div class="exam-season-list">${model.courses.map(c => `<article class="exam-season-course${c.next?.soon ? ' is-soon' : ''}">
         <a class="exam-season-code" href="${esc(c.courseHref)}"><b dir="ltr">${esc(c.code)}</b><span>${esc(c.name)}</span></a>
         <p>${c.next ? `${esc(c.next.title)} — <strong>${esc(c.next.label)}</strong>` : esc(t('ما سجّلت موعد اختبار لهذه المادة', 'No exam date saved yet'))}</p>
-        <div class="exam-season-actions"><a href="${esc(c.filesHref)}">📝 ${esc(t('اختبارات سابقة', 'Past exams'))}</a><a href="${esc(c.addHref)}">＋ ${esc(t('أضف موعد', 'Add date'))}</a></div>
+        <div class="exam-season-actions"><a href="${esc(c.filesHref)}">${esc(t('اختبارات سابقة', 'Past exams'))}</a><a href="${esc(c.addHref)}">＋ ${esc(t('أضف موعد', 'Add date'))}</a></div>
       </article>`).join('')}</div>`
     : `<p class="exam-season-empty">${esc(t('افتح صفحة مادتك مرة وحدة، وبتظهر هنا مع اختباراتها السابقة وموعد اختبارك.', 'Open your course pages once and they will show up here with past exams and your exam dates.'))}</p>
-       <div class="exam-season-actions"><a href="courses.html">${esc(t('ابحث عن موادك', 'Find your courses'))}</a><a href="summaries.html?type=exam">📝 ${esc(t('مكتبة الاختبارات السابقة', 'Past exams library'))}</a></div>`;
+       <div class="exam-season-actions"><a href="courses.html">${esc(t('ابحث عن موادك', 'Find your courses'))}</a><a href="summaries.html?type=exam">${esc(t('مكتبة الاختبارات السابقة', 'Past exams library'))}</a></div>`;
   node.innerHTML = `<div class="uon-rd-container exam-season-card">
       <div class="exam-season-head"><span class="exam-season-kicker">${esc(t('موسم الاختبارات', 'Exam season'))}</span>
       <h2>${esc(model.title)} <span class="exam-season-count">${esc(model.countdown)}</span></h2></div>${list}</div>`;

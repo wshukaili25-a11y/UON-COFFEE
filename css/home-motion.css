@@ -91,3 +91,4 @@
 @media(min-width:960px){.calm-main :is(.calm-uni,.calm-more) .calm-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hm-in{animation:hm-up .55s both}
 @media (prefers-reduced-motion:reduce){.hm-in{animation:none}.calm-main .calm-row{transition:none}}
+.calm-main .calm-challenge>span:first-child{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:15px;background:var(--c-tint);color:var(--c-accent)}

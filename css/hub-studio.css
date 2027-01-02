@@ -232,3 +232,17 @@ html[data-hub-studio] body main :is(article,[class$="-card"],.gpa-panel){border-
 @media (prefers-reduced-motion:reduce){html[data-hub-studio] :is(.hub-banner,.hub-art i){animation:none!important}}
 html[data-hub-motion="off"] :is(.hub-banner,.hub-art i){animation:none!important}
 @media(max-width:600px){html[data-hub-studio] body .hub-banner{padding:18px;min-height:140px;gap:10px}html[data-hub-studio] body .hub-art{width:96px;height:96px;scale:.82;margin-inline-end:-10px}html[data-hub-studio] body .hub-art-stars{width:84px;scale:1;margin:0}.hub-art-stars i{width:24px;height:24px}}
+
+/* Professional pass: date tiles, quieter floating buttons, slimmer banners on phones. */
+html[data-hub-studio] body .calendar-icon.hub-date{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:52px!important;height:56px!important;border:0!important;border-radius:16px!important;background:var(--studio-wash)!important;color:var(--studio-accent)!important;line-height:1.15}
+.hub-date b{font-size:21px}.hub-date small{font-size:10px}
+html[data-hub-studio] body .channel-icon{color:var(--studio-accent)!important}
+@media(max-width:600px){
+ html[data-hub-studio] body .hub-banner{min-height:0;padding:16px 18px;border-radius:22px;margin-bottom:12px}
+ html[data-hub-studio] body .hub-banner-copy{gap:4px}
+ html[data-hub-studio] body .hub-banner h1{font-size:21px!important}
+ html[data-hub-studio] body .hub-banner p{font-size:12.5px!important;line-height:1.7!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ html[data-hub-studio] body .hub-banner :is(.badge,[class*="kicker"]){display:none!important}
+ html[data-hub-studio] body .hub-art{width:76px;height:76px;scale:.7;margin-inline-end:-6px}
+ html[data-hub-studio] body :is(.uon-quick-tools,.content-report-fab){opacity:.72;scale:.85}
+}

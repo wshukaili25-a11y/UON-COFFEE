@@ -1,4 +1,4 @@
-const VERSION = '75.7.0';
+const VERSION = '75.7.1';
 const STATIC_CACHE = `uonhub-static-${VERSION}`;
 const PAGE_CACHE = `uonhub-pages-${VERSION}`;
 const DATA_CACHE = `uonhub-data-${VERSION}`;

@@ -27,7 +27,7 @@ function stateLabel(value){return value==='active'?t('اليوم / جاري','Ac
 
 function render(){
  if(!list)return;
- list.innerHTML=ACADEMIC_EVENTS.map((event,index)=>{const s=state(event);return `<article class="calendar-event ${s}"><div class="calendar-icon" aria-hidden="true">${event.icon}</div><div><h3>${titleOf(event)}${s==='active'?`<span class="calendar-state">${stateLabel(s)}</span>`:''}</h3><p class="calendar-date">${formatDate(event.start)}${event.start!==event.end?` – ${formatDate(event.end)}`:''}</p></div><button class="btn" type="button" data-calendar-index="${index}">${t('📅 إضافة للتقويم','📅 Add to calendar')}</button></article>`}).join('');
+ list.innerHTML=ACADEMIC_EVENTS.map((event,index)=>{const s=state(event);return `<article class="calendar-event ${s}"><div class="calendar-icon hub-date" aria-hidden="true"><b>${Number(event.start.slice(8))}</b><small>${new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en':'ar-OM',{month:'short',timeZone:'UTC'}).format(new Date(event.start+'T00:00:00Z'))}</small></div><div><h3>${titleOf(event)}${s==='active'?`<span class="calendar-state">${stateLabel(s)}</span>`:''}</h3><p class="calendar-date">${formatDate(event.start)}${event.start!==event.end?` – ${formatDate(event.end)}`:''}</p></div><button class="btn" type="button" data-calendar-index="${index}">${t('إضافة للتقويم','Add to calendar')}</button></article>`}).join('');
  list.querySelectorAll('[data-calendar-index]').forEach(button=>button.addEventListener('click',()=>download([ACADEMIC_EVENTS[Number(button.dataset.calendarIndex)]])));
 }
 function escapeIcs(value=''){return String(value).replaceAll('\\','\\\\').replaceAll('\n','\\n').replaceAll(',','\\,').replaceAll(';','\\;')}
